@@ -1,0 +1,215 @@
+/* three.js 3D 视效展台：独立一栏陈列，绝不压住/覆盖看板信息；不碰下半页主体 */
+
+.three-showcase {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: center;
+  gap: 10px 24px;
+  margin: 4px 0 8px;
+  padding: 13px 20px;
+  background:
+    radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 62%),
+    var(--surface, var(--bg));
+  color: var(--ink);
+  border: var(--card-border, 1px solid var(--line));
+  border-radius: var(--radius-card, 12px);
+  box-shadow: var(--shadow, none);
+  overflow: hidden;
+}
+.three-showcase.is-off {
+  display: none;
+}
+.three-showcase-copy {
+  min-width: 0;
+}
+.three-showcase-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.three-showcase-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display, var(--font-body));
+  font-size: 19px;
+  font-weight: var(--heading-fw, 600);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.three-showcase-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--muted);
+  max-width: 48em;
+}
+.three-showcase-stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 178px;
+  min-width: 0;
+  justify-self: end;
+}
+.three-showcase-stage .three-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.96;
+  transition: opacity 0.35s ease;
+}
+.three-showcase.is-off .three-layer {
+  opacity: 0;
+}
+
+/* 七套主题里的展台配色（深色主题保对比度，浅色主题保持纸感） */
+[data-theme="arcana"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(201, 167, 78, 0.16), transparent 62%),
+    rgba(17, 14, 26, 0.94);
+  border-color: rgba(201, 167, 78, 0.42);
+}
+[data-theme="arcana"] .three-showcase-desc { color: rgba(245, 231, 207, 0.72); }
+
+[data-theme="cyanotype"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(143, 211, 214, 0.22), transparent 62%),
+    #083e78;
+  color: #f3f1de;
+  border-color: rgba(243, 241, 222, 0.5);
+  border-radius: 0;
+}
+[data-theme="cyanotype"] .three-showcase-kicker { color: #a5d2e1; }
+[data-theme="cyanotype"] .three-showcase-title { color: #f3f1de; }
+[data-theme="cyanotype"] .three-showcase-desc { color: rgba(243, 241, 222, 0.8); }
+
+[data-theme="vinyl"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(255, 80, 38, 0.16), transparent 62%),
+    #fbf5e3;
+  color: #161510;
+  border: 1px solid #161510;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-theme="vinyl"] .three-showcase-kicker { color: #ff5026; }
+[data-theme="vinyl"] .three-showcase-title { color: #161510; }
+[data-theme="vinyl"] .three-showcase-desc { color: #3b3327; }
+
+[data-theme="zen"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(138, 154, 123, 0.14), transparent 62%),
+    rgba(255, 255, 255, 0.62);
+  border-color: rgba(196, 187, 168, 0.55);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+[data-theme="brutal"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(204, 255, 0, 0.35), transparent 60%),
+    #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000000;
+}
+[data-theme="brutal"] .three-showcase-kicker {
+  display: inline-block;
+  padding: 2px 8px;
+  color: #000000;
+  background: #ccff00;
+  border: 1px solid #000000;
+}
+[data-theme="brutal"] .three-showcase-title { color: #000000; }
+[data-theme="brutal"] .three-showcase-desc { color: #222222; }
+
+[data-theme="vhs"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(0, 255, 255, 0.14), transparent 62%),
+    #131318;
+  color: #efeee6;
+  border-color: rgba(237, 229, 204, 0.28);
+  border-radius: 4px;
+}
+[data-theme="vhs"] .three-showcase-kicker { color: #00ff88; }
+[data-theme="vhs"] .three-showcase-title { color: #efeee6; }
+[data-theme="vhs"] .three-showcase-desc { color: rgba(239, 238, 230, 0.78); }
+
+[data-theme="botanical"] .three-showcase {
+  background:
+    radial-gradient(circle at 82% 50%, rgba(45, 74, 45, 0.12), transparent 62%),
+    rgba(45, 74, 45, 0.05);
+  border-color: rgba(45, 74, 45, 0.28);
+}
+
+/* 顶栏 3D 开关按钮 */
+.top-actions .btn.top-compact.is-active,
+.top-actions .btn.top-compact#btn-3d.is-active {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* 糖果城的小母牛 logo 本身：3D 视差浮雕徽章 */
+.brand-logo-wrap {
+  position: relative;
+  perspective: 320px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.12s ease-out, box-shadow 0.2s ease;
+}
+.brand-logo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.45) 48%, transparent 72%);
+  background-size: 220% 220%;
+  background-position: var(--logo-sheen, 120%) 0;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  transition: opacity 0.2s ease;
+}
+.is-3d-off .brand-logo-wrap::after { opacity: 0; }
+.brand:hover .brand-logo-wrap { transform: none; }
+
+@media (max-width: 760px) {
+  .three-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin: 2px 0 10px;
+    padding: 12px 14px 14px;
+  }
+  .three-showcase-kicker { margin-bottom: 4px; }
+  .three-showcase-title { font-size: 18px; }
+  .three-showcase-desc { line-height: 1.55; }
+  .three-showcase-stage {
+    max-width: none;
+    width: 100%;
+    height: 170px;
+    justify-self: stretch;
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo { transition: none; }
+  .three-showcase-stage .three-layer { transition: none; }
+}

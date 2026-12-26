@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zhangfang"
+version = "0.4.0"
+description = "错题账房外挂：监听入库 / 判因对账 / 账本导出 / 提分量化"
+requires-python = ">=3.11"
+dependencies = [
+    "Pillow>=10",
+    "tzdata>=2024.1; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+heic = ["pillow-heif>=0.16"]
+
+[tool.setuptools.packages.find]
+include = ["zhangfang*"]

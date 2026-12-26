@@ -1,0 +1,200 @@
+/* 学科分类：看板标签栏 + 设置页学科开关（吃七套主题变量） */
+
+.subject-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--card-border, 1px solid var(--line));
+  border-radius: var(--radius-card, 12px);
+  box-shadow: var(--shadow, none);
+}
+.subject-tabs[hidden] {
+  display: none !important;
+}
+
+.subject-tab {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: var(--surface-2, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn, 10px);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+.subject-tab:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.subject-tab:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+.subject-tab.is-active {
+  color: var(--accent-fg, #fff);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.subject-tab.is-zero:not(.is-active) {
+  color: var(--muted);
+}
+.subject-tab-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--subj, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--subj, var(--accent)) 22%, transparent);
+}
+.subject-tab.is-active .subject-tab-dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-fg, #fff) 42%, transparent);
+}
+.subject-tab-name {
+  white-space: nowrap;
+}
+.subject-tab-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  min-width: 20px;
+  padding: 0 5px;
+  text-align: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: inherit;
+  opacity: 0.82;
+}
+.subject-tab.is-active .subject-tab-count {
+  background: color-mix(in srgb, var(--accent-fg, #fff) 22%, transparent);
+  opacity: 1;
+}
+
+.subject-manage {
+  appearance: none;
+  cursor: pointer;
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-btn, 8px);
+}
+.subject-manage:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+/* 选中某个还没有错题的学科时的空态 */
+.subject-empty {
+  margin: 0 0 8px;
+  padding: 36px 22px 40px;
+  text-align: center;
+}
+.subject-empty h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display, var(--font-body));
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.subject-empty p {
+  margin: 0 auto;
+  max-width: 46em;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.subject-empty-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 设置页：学科开关（胶囊多选） */
+.subject-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.subject-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--surface-2, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.subject-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.subject-check:hover {
+  border-color: var(--accent);
+}
+.subject-check:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 600;
+}
+.subject-check:has(input:focus-visible) {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+
+/* 各主题的细节适配 */
+[data-theme="brutal"] .subject-tab,
+[data-theme="brutal"] .subject-check {
+  border-width: 2px;
+  border-radius: 0;
+}
+[data-theme="brutal"] .subject-tab.is-active {
+  box-shadow: 2px 2px 0 #000;
+}
+[data-theme="brutal"] .subject-tabs {
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+}
+[data-theme="cyanotype"] .subject-tab { border-radius: 0; }
+[data-theme="cyanotype"] .subject-tabs { border-radius: 0; }
+[data-theme="vinyl"] .subject-tab { border-radius: 0; }
+[data-theme="zen"] .subject-tabs { box-shadow: none; }
+[data-theme="zen"] .subject-tab { border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .subject-tabs { gap: 6px; padding: 8px; margin-bottom: 12px; }
+  .subject-tab { padding: 5px 9px; min-height: 34px; }
+  .subject-manage { margin-left: 0; }
+}

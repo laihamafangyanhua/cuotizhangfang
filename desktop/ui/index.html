@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="arcana">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>错题账房 · 糖果城的小母牛</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <script>
+    // 在 CSS 加载前确定主题，避免闪烁。默认「巫术核心」。
+    (function () {
+      var ok = ['arcana', 'cyanotype', 'vinyl', 'zen', 'brutal', 'vhs', 'botanical'];
+      var theme = 'arcana';
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        var saved = localStorage.getItem('zf.theme');
+        if (q && ok.indexOf(q) >= 0) theme = q;
+        else if (saved && ok.indexOf(saved) >= 0) theme = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+      // 原生控件/滚动条明暗与主题同步（深色：巫术核心、VHS）
+      var scheme = theme === 'arcana' || theme === 'vhs' ? 'dark' : 'light';
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', scheme);
+      document.documentElement.style.colorScheme = scheme;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="themes-2.css">
+  <link rel="stylesheet" href="body-views.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="tutorial.css">
+  <link rel="stylesheet" href="music.css">
+  <link rel="stylesheet" href="three-hero.css">
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="exams.css">
+  <link rel="stylesheet" href="subjects.css">
+  <link rel="stylesheet" href="compact.css">
+</head>
+<body>
+  <a class="skip-link" href="#potential">跳到主要内容</a>
+  <div class="page-wash" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="错题账房 · 糖果城的小母牛">
+        <span class="brand-logo-wrap"><img class="brand-logo" src="assets/logo.jpg" alt="糖果城的小母牛"></span>
+        <span class="brand-text"><strong>错题账房</strong><small>糖果城的小母牛</small></span>
+      </a>
+      <button type="button" class="nav-exam-btn" id="btn-open-exams" title="考试记录：月考、期中、周测、单元测验的分数趋势与弱项分析">📝 考试</button>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#potential">提分潜力</a>
+        <a href="#causes">错因画像</a>
+        <a href="#weekly">周报</a>
+        <a href="#review">待核</a>
+        <a href="#recent">错题</a>
+      </nav>
+      <div class="top-actions">
+        <button class="btn ghost top-compact" id="btn-sync-now" type="button" title="扫收件夹→判因→量化导出→刷新看板">同步</button>
+        <button class="btn ghost top-compact" id="btn-open-ai" type="button" title="让大模型读取后台量化数据出诊断报告">AI 分析</button>
+        <button class="btn ghost top-compact" id="btn-open-chat" type="button" title="打开分析助手，带着算好的账本数据随时追问（快捷键 C）">💬 助手</button>
+        <button class="btn ghost top-compact" id="btn-open-settings" type="button" title="设置文件夹、密钥与模型">设置</button>
+        <button class="btn ghost top-compact" id="btn-refresh" type="button" title="只重新读一次账本文件（不触发识别和同步）">重读</button>
+        <button class="btn ghost top-compact" id="btn-3d" type="button" title="3D 视觉欺骗特效（点一下开关）" aria-pressed="true">✦ 3D</button>
+        <button class="btn ghost top-compact" id="btn-music" type="button" title="背景音乐《糖城月下》（快捷键 M）" aria-pressed="false">♪ 音乐</button>
+        <button class="btn ghost top-compact" id="btn-lyrics" type="button" title="动态字幕（快捷键 L）" aria-pressed="true">词 字幕</button>
+        <button class="btn ghost top-compact tutorial-trigger" id="btn-tutorial" type="button" title="新手使用教程（快捷键 ? 或 F1）" aria-label="新手使用教程">?<span class="tut-new-badge" id="tut-new-badge" hidden>新手</span></button>
+        <div class="theme-picker">
+          <button class="btn theme-trigger" id="theme-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="swatch-dot" aria-hidden="true"></span>
+            <span id="theme-name">巫术核心</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="theme-menu" id="theme-menu" role="menu" aria-label="界面风格" hidden></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="content" id="content">
+    <!-- 学科分类标签（默认高中九门，可在设置里开关；点击单独看某一科，筛选整个看板） -->
+    <nav class="subject-tabs" id="subject-tabs" role="tablist" aria-label="学科分类" hidden></nav>
+
+    <!-- 3D 视效展台：独立一栏陈列 three.js 场景，绝不压住/覆盖看板信息（点顶栏 ✦ 3D 可整栏收起） -->
+    <section class="three-showcase" id="three-showcase" aria-label="3D 视效展台">
+      <div class="three-showcase-copy">
+        <p class="three-showcase-kicker">✦ 3D 视效 · <span id="three-showcase-theme">巫术核心</span></p>
+        <h2 class="three-showcase-title" id="three-showcase-title">月相星盘 · 黄铜轨道</h2>
+        <p class="three-showcase-desc" id="three-showcase-desc">会呼吸的月相金珠、沿轨巡游的彗星与悬浮月晕；移动鼠标有景深，点一下有脉冲，播放音乐时部分场景会联动。</p>
+      </div>
+      <div class="three-showcase-stage" id="three-showcase-stage">
+        <canvas class="three-layer" id="three-hero-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- ================= 图版头（各主题构图不同） ================= -->
+    <section class="hero">
+      <div class="hero-stage">
+        <div class="hero-art" aria-hidden="true">
+          <!-- 巫术核心：铜刻月盘与蚕蛾 -->
+          <svg class="art art-arcana" viewBox="0 0 500 500" fill="none">
+            <defs>
+              <radialGradient id="arcana-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4a1942" stop-opacity="0.75"/>
+                <stop offset="70%" stop-color="#4a1942" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#4a1942" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="arcana-moon-clip"><circle cx="250" cy="250" r="100"/></clipPath>
+            </defs>
+            <rect width="500" height="500" fill="url(#arcana-glow)"/>
+            <g stroke="#c9a74e" stroke-opacity="0.4">
+              <circle cx="250" cy="250" r="214"/>
+              <circle cx="250" cy="250" r="207" stroke-opacity="0.7"/>
+              <circle cx="250" cy="250" r="146" stroke-opacity="0.25"/>
+            </g>
+            <circle cx="250" cy="250" r="207" stroke="#c9a74e" stroke-width="8" stroke-dasharray="1.2 45.25" opacity="0.8"/>
+            <circle cx="250" cy="250" r="194" stroke="#c9a74e" stroke-width="3" stroke-dasharray="0.8 17.4" opacity="0.45"/>
+            <ellipse cx="250" cy="250" rx="207" ry="74" stroke="#c9a74e" stroke-opacity="0.32" transform="rotate(28 250 250)"/>
+            <ellipse cx="250" cy="250" rx="207" ry="74" stroke="#c9a74e" stroke-opacity="0.32" transform="rotate(-28 250 250)"/>
+            <g class="dial-rotate-slow" stroke="#c9a74e" stroke-opacity="0.18" fill="none">
+              <ellipse cx="250" cy="250" rx="166" ry="40" transform="rotate(62 250 250)"/>
+              <ellipse cx="250" cy="250" rx="166" ry="40" transform="rotate(-62 250 250)"/>
+            </g>
+            <circle cx="250" cy="250" r="100" fill="#f5e7cf" fill-opacity="0.94"/>
+            <g clip-path="url(#arcana-moon-clip)">
+              <circle cx="306" cy="242" r="98" fill="#1d1030"/>
+              <circle cx="212" cy="214" r="16" fill="#7b68ae" opacity="0.16"/>
+              <circle cx="198" cy="268" r="23" fill="#7b68ae" opacity="0.14"/>
+              <circle cx="228" cy="300" r="12" fill="#7b68ae" opacity="0.18"/>
+              <circle cx="176" cy="236" r="9" fill="#7b68ae" opacity="0.2"/>
+            </g>
+            <g class="dial-pointer" transform="rotate(128.57 250 250)">
+              <line x1="250" y1="46" x2="250" y2="146" stroke="#c9a74e" stroke-width="1.2" stroke-opacity="0.85"/>
+              <polygon points="250,32 255,46 250,60 245,46" fill="#c9a74e"/>
+              <circle cx="250" cy="250" r="4" fill="#c9a74e"/>
+            </g>
+            <!-- 蚕蛾停在盘底 -->
+            <g stroke="#c9a74e" stroke-width="1.1" fill="none" opacity="0.92">
+              <path d="M250 392 C236 366 204 352 184 362 C176 376 196 396 240 408"/>
+              <path d="M250 392 C264 366 296 352 316 362 C324 376 304 396 260 408"/>
+              <path d="M244 404 C226 410 210 424 214 436 C226 442 240 430 246 418"/>
+              <path d="M256 404 C274 410 290 424 286 436 C274 442 260 430 254 418"/>
+              <ellipse cx="250" cy="402" rx="3.2" ry="22" fill="#c9a74e" fill-opacity="0.35"/>
+              <path d="M249 380 C242 370 236 366 230 364 M251 380 C258 370 264 366 270 364" stroke-width="0.9"/>
+              <circle cx="212" cy="374" r="7" stroke-opacity="0.65"/>
+              <circle cx="288" cy="374" r="7" stroke-opacity="0.65"/>
+              <circle cx="212" cy="374" r="2.5" fill="#c9a74e" fill-opacity="0.7"/>
+              <circle cx="288" cy="374" r="2.5" fill="#c9a74e" fill-opacity="0.7"/>
+              <path d="M232 384 L204 366 M230 390 L200 380 M268 384 L296 366 M270 390 L300 380" stroke-opacity="0.45"/>
+            </g>
+            <g fill="#c9a74e" opacity="0.55">
+              <circle cx="62" cy="96" r="1.3"/><circle cx="96" cy="52" r="1"/><circle cx="432" cy="88" r="1.4"/>
+              <circle cx="456" cy="140" r="1"/><circle cx="40" cy="300" r="1"/><circle cx="462" cy="316" r="1.2"/>
+              <circle cx="118" cy="446" r="1.1"/><circle cx="398" cy="450" r="1.2"/>
+            </g>
+          </svg>
+
+          <!-- 蓝晒图鉴：接触印相原创枝茎负像 -->
+          <svg class="art art-cyanotype" viewBox="0 0 600 560" fill="none">
+
+<g stroke="#f3f1de" fill="none" opacity="0.13" stroke-linecap="round">
+<path d="M510 550 C500 440 540 330 530 210" stroke-width="2.4"/>
+<path d="M509.2 483.9 Q496.9 458.6 480.2 459.6 Q493.1 473.7 509.2 483.9 Z" fill="#f3f1de" stroke="none"/>
+<path d="M511 459 Q537.2 451.9 538.8 435.8 Q523.2 445.4 511 459 Z" fill="#f3f1de" stroke="none"/>
+<path d="M513.6 434.1 Q502.7 410.4 487 411.8 Q498.5 425.1 513.6 434.1 Z" fill="#f3f1de" stroke="none"/>
+<path d="M516.7 409 Q540.9 402.9 542 387.7 Q527.4 396 516.7 409 Z" fill="#f3f1de" stroke="none"/>
+<path d="M520 383.8 Q510.5 361.7 495.9 363.5 Q505.9 376.1 520 383.8 Z" fill="#f3f1de" stroke="none"/>
+<path d="M523.3 358.3 Q545.7 353.4 546.3 339.1 Q532.6 346.1 523.3 358.3 Z" fill="#f3f1de" stroke="none"/>
+<path d="M526.4 332.8 Q518.3 312.4 504.7 314.5 Q513.2 326.4 526.4 332.8 Z" fill="#f3f1de" stroke="none"/>
+<path d="M529 306.9 Q549.5 303.1 549.5 289.7 Q536.8 295.4 529 306.9 Z" fill="#f3f1de" stroke="none"/>
+<path d="M530.8 280.9 Q524.1 262.2 511.5 264.7 Q518.6 275.8 530.8 280.9 Z" fill="#f3f1de" stroke="none"/>
+<path d="M531.6 254.6 Q550.2 251.8 549.7 239.4 Q538 243.8 531.6 254.6 Z" fill="#f3f1de" stroke="none"/>
+</g>
+<path d="M120,546 C170,420 128,270 178,72" stroke="#f3f1de" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.92"/>
+<path d="M136.1 491.6 Q130.9 445 103.1 439.1 Q114.9 468.3 136.1 491.6 Z" fill="#f3f1de" opacity="0.48"/>
+<line x1="136.1" y1="491.6" x2="117.9" y2="462.7" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M140.7 465.7 Q184.9 462.9 191.6 436.7 Q163.5 446.5 140.7 465.7 Z" fill="#f3f1de" opacity="0.64"/>
+<line x1="140.7" y1="465.7" x2="168.7" y2="449.8" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M143.9 439.1 Q124.2 402.1 99.1 406.9 Q118.4 427.3 143.9 439.1 Z" fill="#f3f1de" opacity="0.80"/>
+<line x1="143.9" y1="439.1" x2="119.2" y2="421.4" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M146.1 411.7 Q184 400.9 184.4 376.8 Q161.8 390.4 146.1 411.7 Z" fill="#f3f1de" opacity="0.56"/>
+<line x1="146.1" y1="411.7" x2="167.2" y2="392.5" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M147.5 383.5 Q133.2 349.6 110.6 352.2 Q125.9 371.7 147.5 383.5 Z" fill="#f3f1de" opacity="0.72"/>
+<line x1="147.5" y1="383.5" x2="127.2" y2="366.3" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M148.5 354.5 Q182.9 353.8 188.1 333.1 Q166 339.6 148.5 354.5 Z" fill="#f3f1de" opacity="0.48"/>
+<line x1="148.5" y1="354.5" x2="170.3" y2="342.8" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M149.3 324.7 Q141 293.9 121.2 294 Q131.8 312.6 149.3 324.7 Z" fill="#f3f1de" opacity="0.64"/>
+<line x1="149.3" y1="324.7" x2="133.8" y2="307.8" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M150.2 294 Q179.3 289.8 181.1 271.5 Q162.9 279 150.2 294 Z" fill="#f3f1de" opacity="0.80"/>
+<line x1="150.2" y1="294" x2="167.2" y2="281.6" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M151.5 262.3 Q138.5 238.7 122.2 243.4 Q134.4 256.6 151.5 262.3 Z" fill="#f3f1de" opacity="0.56"/>
+<line x1="151.5" y1="262.3" x2="135.4" y2="251.9" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M153.4 229.6 Q177.2 224.2 176.8 208.7 Q162.3 216 153.4 229.6 Z" fill="#f3f1de" opacity="0.72"/>
+<line x1="153.4" y1="229.6" x2="166.3" y2="218.1" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M156.4 196 Q150.2 174.9 136.2 176.5 Q143.4 189.2 156.4 196 Z" fill="#f3f1de" opacity="0.48"/>
+<line x1="156.4" y1="196" x2="145.3" y2="185.3" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M160.6 161.3 Q179.8 164.2 183.4 152 Q170.5 152.9 160.6 161.3 Z" fill="#f3f1de" opacity="0.64"/>
+<line x1="160.6" y1="161.3" x2="173.2" y2="156.2" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<path d="M166.4 125.4 Q165.9 108.5 154.6 107.8 Q157.3 118.8 166.4 125.4 Z" fill="#f3f1de" opacity="0.80"/>
+<line x1="166.4" y1="125.4" x2="159.9" y2="115.7" stroke="#083e78" stroke-opacity="0.32" stroke-width="0.9"/>
+<g>
+<path d="M323.9 522.5 Q308.5 466.7 275.6 460.3 Q297.3 493.3 323.9 522.5 Z" fill="#f3f1de" opacity="0.92"/>
+<path d="M324.9 518.4 Q382.8 515 395.9 484.2 Q359 498.5 324.9 518.4 Z" fill="#f3f1de" opacity="0.88"/>
+<path d="M326.7 511.3 Q313.1 456.5 281.2 449.4 Q301.5 482.2 326.7 511.3 Z" fill="#f3f1de" opacity="0.91"/>
+<path d="M327.8 507.2 Q384.2 504.7 397.4 474.8 Q361.3 488.2 327.8 507.2 Z" fill="#f3f1de" opacity="0.87"/>
+<path d="M329.7 500 Q317.8 446.2 286.9 438.6 Q305.8 471 329.7 500 Z" fill="#f3f1de" opacity="0.90"/>
+<path d="M330.9 495.8 Q385.9 494 399.1 465.1 Q363.8 477.7 330.9 495.8 Z" fill="#f3f1de" opacity="0.86"/>
+<path d="M333 488.5 Q322.5 436 292.6 427.9 Q310.3 459.8 333 488.5 Z" fill="#f3f1de" opacity="0.89"/>
+<path d="M334.2 484.3 Q387.8 483.1 400.9 455 Q366.4 467 334.2 484.3 Z" fill="#f3f1de" opacity="0.85"/>
+<path d="M336.4 477 Q327.2 425.7 298.3 417.2 Q315 448.6 336.4 477 Z" fill="#f3f1de" opacity="0.88"/>
+<path d="M337.8 472.7 Q389.9 471.8 402.8 444.6 Q369.2 456 337.8 472.7 Z" fill="#f3f1de" opacity="0.84"/>
+<path d="M340.1 465.2 Q332 415.2 304 406.6 Q319.7 437.3 340.1 465.2 Z" fill="#f3f1de" opacity="0.87"/>
+<path d="M341.5 460.9 Q392.1 460.2 404.8 433.8 Q372.1 444.8 341.5 460.9 Z" fill="#f3f1de" opacity="0.83"/>
+<path d="M344 453.3 Q336.8 404.7 309.8 395.8 Q324.6 425.9 344 453.3 Z" fill="#f3f1de" opacity="0.86"/>
+<path d="M345.4 448.9 Q394.6 448.3 406.9 422.7 Q375.1 433.3 345.4 448.9 Z" fill="#f3f1de" opacity="0.82"/>
+<path d="M348 441.2 Q341.6 393.9 315.5 385.1 Q329.5 414.4 348 441.2 Z" fill="#f3f1de" opacity="0.85"/>
+<path d="M349.5 436.7 Q397.1 436.1 409.1 411.3 Q378.3 421.6 349.5 436.7 Z" fill="#f3f1de" opacity="0.81"/>
+<path d="M352.1 428.8 Q346.4 383 321.2 374.2 Q334.5 402.7 352.1 428.8 Z" fill="#f3f1de" opacity="0.84"/>
+<path d="M353.7 424.2 Q399.8 423.6 411.4 399.5 Q381.5 409.6 353.7 424.2 Z" fill="#f3f1de" opacity="0.80"/>
+<path d="M356.4 416.2 Q351.2 371.9 326.9 363.2 Q339.5 390.9 356.4 416.2 Z" fill="#f3f1de" opacity="0.83"/>
+<path d="M358 411.6 Q402.6 410.8 413.7 387.4 Q384.9 397.3 358 411.6 Z" fill="#f3f1de" opacity="0.79"/>
+<path d="M360.7 403.4 Q356 360.6 332.6 352 Q344.6 378.8 360.7 403.4 Z" fill="#f3f1de" opacity="0.83"/>
+<path d="M362.4 398.6 Q405.5 397.6 416 375 Q388.2 384.7 362.4 398.6 Z" fill="#f3f1de" opacity="0.79"/>
+<path d="M365.2 390.3 Q360.8 349 338.3 340.6 Q349.7 366.5 365.2 390.3 Z" fill="#f3f1de" opacity="0.82"/>
+<path d="M366.8 385.5 Q408.4 384.1 418.4 362.2 Q391.7 371.8 366.8 385.5 Z" fill="#f3f1de" opacity="0.78"/>
+<path d="M369.7 376.9 Q365.6 337.1 343.9 329 Q354.9 354 369.7 376.9 Z" fill="#f3f1de" opacity="0.81"/>
+<path d="M371.3 372 Q411.3 370.3 420.7 349.1 Q395.1 358.6 371.3 372 Z" fill="#f3f1de" opacity="0.77"/>
+<path d="M374.2 363.3 Q370.3 325 349.5 317.2 Q360 341.2 374.2 363.3 Z" fill="#f3f1de" opacity="0.80"/>
+<path d="M375.9 358.2 Q414.3 356.1 423.1 335.7 Q398.6 345 375.9 358.2 Z" fill="#f3f1de" opacity="0.76"/>
+<path d="M378.8 349.3 Q375 312.6 355 305 Q365.1 328.1 378.8 349.3 Z" fill="#f3f1de" opacity="0.79"/>
+<path d="M380.4 344 Q417.2 341.6 425.4 321.9 Q402 331.1 380.4 344 Z" fill="#f3f1de" opacity="0.75"/>
+<path d="M383.3 334.9 Q379.6 299.8 360.5 292.6 Q370.2 314.7 383.3 334.9 Z" fill="#f3f1de" opacity="0.78"/>
+<path d="M384.9 329.6 Q420.1 326.7 427.7 307.7 Q405.5 316.9 384.9 329.6 Z" fill="#f3f1de" opacity="0.74"/>
+<path d="M387.8 320.2 Q384.2 286.7 365.9 279.9 Q375.3 300.9 387.8 320.2 Z" fill="#f3f1de" opacity="0.77"/>
+<path d="M389.4 314.7 Q423 311.5 429.9 293.2 Q408.8 302.4 389.4 314.7 Z" fill="#f3f1de" opacity="0.73"/>
+<path d="M392.3 305.1 Q388.7 273.2 371.3 266.9 Q380.3 286.8 392.3 305.1 Z" fill="#f3f1de" opacity="0.76"/>
+<path d="M393.9 299.5 Q425.8 295.9 432.1 278.4 Q412.1 287.4 393.9 299.5 Z" fill="#f3f1de" opacity="0.72"/>
+<path d="M396.7 289.6 Q393.2 259.4 376.6 253.4 Q385.2 272.3 396.7 289.6 Z" fill="#f3f1de" opacity="0.75"/>
+<path d="M398.3 283.9 Q428.4 279.9 434.1 263.2 Q415.4 272.1 398.3 283.9 Z" fill="#f3f1de" opacity="0.71"/>
+<path d="M401 273.8 Q397.5 245.2 381.8 239.6 Q390 257.5 401 273.8 Z" fill="#f3f1de" opacity="0.74"/>
+<path d="M402.5 267.8 Q431 263.5 436.1 247.7 Q418.5 256.4 402.5 267.8 Z" fill="#f3f1de" opacity="0.70"/>
+<path d="M405.2 257.4 Q401.7 230.6 386.9 225.4 Q394.8 242.2 405.2 257.4 Z" fill="#f3f1de" opacity="0.74"/>
+<path d="M406.7 251.3 Q433.4 246.8 437.9 231.8 Q421.5 240.3 406.7 251.3 Z" fill="#f3f1de" opacity="0.70"/>
+<path d="M409.3 240.7 Q405.8 215.5 391.9 210.8 Q399.4 226.4 409.3 240.7 Z" fill="#f3f1de" opacity="0.73"/>
+<path d="M410.7 234.4 Q435.7 229.6 439.6 215.5 Q424.4 223.8 410.7 234.4 Z" fill="#f3f1de" opacity="0.69"/>
+<path d="M413.2 223.4 Q409.8 200 396.8 195.8 Q403.9 210.3 413.2 223.4 Z" fill="#f3f1de" opacity="0.72"/>
+<path d="M414.6 217 Q437.7 212.1 441.1 198.8 Q427.1 206.8 414.6 217 Z" fill="#f3f1de" opacity="0.68"/>
+<path d="M417 205.7 Q413.6 184.1 401.5 180.3 Q408.2 193.6 417 205.7 Z" fill="#f3f1de" opacity="0.71"/>
+<path d="M418.3 199.1 Q439.6 194.1 442.5 181.7 Q429.7 189.5 418.3 199.1 Z" fill="#f3f1de" opacity="0.67"/>
+<path d="M420.5 187.5 Q417.3 167.7 406.1 164.3 Q412.4 176.5 420.5 187.5 Z" fill="#f3f1de" opacity="0.70"/>
+<path d="M421.8 180.7 Q441.3 175.7 443.6 164.3 Q432.1 171.6 421.8 180.7 Z" fill="#f3f1de" opacity="0.66"/>
+<path d="M423.9 168.8 Q420.7 150.8 410.6 147.8 Q416.4 158.8 423.9 168.8 Z" fill="#f3f1de" opacity="0.69"/>
+<path d="M425.1 161.8 Q442.6 156.8 444.6 146.4 Q434.2 153.3 425.1 161.8 Z" fill="#f3f1de" opacity="0.65"/>
+<path d="M427 149.5 Q424 133.4 414.9 130.8 Q420.2 140.7 427 149.5 Z" fill="#f3f1de" opacity="0.68"/>
+<path d="M428.1 142.3 Q443.8 137.5 445.3 128.1 Q436.1 134.5 428.1 142.3 Z" fill="#f3f1de" opacity="0.64"/>
+<path d="M429.9 129.7 Q427.1 115.5 419.1 113.3 Q423.8 122 429.9 129.7 Z" fill="#f3f1de" opacity="0.67"/>
+<path d="M430.9 122.3 Q444.6 117.7 445.7 109.4 Q437.8 115.3 430.9 122.3 Z" fill="#f3f1de" opacity="0.63"/>
+<path d="M432.5 109.3 Q430.2 97 423 95.3 Q427 102.9 432.5 109.3 Z" fill="#f3f1de" opacity="0.66"/>
+<path d="M433.4 101.7 Q445.3 97.7 445.9 90.3 Q439 95.3 433.4 101.7 Z" fill="#f3f1de" opacity="0.62"/>
+<path d="M434.8 88.3 Q433.3 77.9 426.9 76.9 Q429.8 83.4 434.8 88.3 Z" fill="#f3f1de" opacity="0.66"/>
+<path d="M435.6 80.5 Q445.7 77.3 445.7 70.9 Q439.8 74.7 435.6 80.5 Z" fill="#f3f1de" opacity="0.61"/>
+<path d="M318,552 C338,430 420,300 438,52" stroke="#f3f1de" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.96"/>
+</g>
+<g stroke="#f3f1de" fill="none" stroke-linecap="round" opacity="0.78">
+<path d="M334 448 C286 420 252 380 246 336" stroke-width="2"/>
+<path d="M352 372 C398 348 432 312 444 272" stroke-width="2"/>
+</g>
+<g fill="#f3f1de">
+<circle cx="246" cy="336" r="9" opacity="0.75"/>
+<circle cx="258" cy="358" r="7" opacity="0.6"/>
+<circle cx="444" cy="272" r="8" opacity="0.8"/>
+<circle cx="428" cy="296" r="6" opacity="0.65"/>
+</g>
+
+</svg>
+
+          <!-- 黑胶唱片封套 -->
+          <div class="art art-vinyl">
+            <div class="jacket-wrap">
+              <svg class="vinyl-disc" viewBox="0 0 400 400" aria-hidden="true">
+                <circle cx="200" cy="200" r="198" fill="#161510"/>
+                <g stroke="#f6edcf" stroke-opacity="0.16" stroke-width="1" fill="none">
+                  <circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="175"/><circle cx="200" cy="200" r="166"/>
+                  <circle cx="200" cy="200" r="156"/><circle cx="200" cy="200" r="147"/><circle cx="200" cy="200" r="138"/>
+                  <circle cx="200" cy="200" r="128"/><circle cx="200" cy="200" r="118"/><circle cx="200" cy="200" r="108"/>
+                </g>
+                <circle cx="200" cy="200" r="66" fill="#ff5026"/>
+                <text x="200" y="192" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" fill="#161510">CUOTI · SIDE</text>
+                <text x="200" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#161510">A · 33⅓</text>
+                <circle cx="200" cy="200" r="9" fill="#f6edcf"/>
+              </svg>
+              <div class="jacket">
+                <div class="jacket-fan"></div>
+                <div class="jacket-letters">CUOTI</div>
+                <svg class="jacket-bird" viewBox="0 0 540 330" aria-hidden="true">
+                  <polygon points="26,206 118,144 188,172 342,58 256,190 352,208 254,228 214,262 176,220 108,250" fill="#161510"/>
+                  <polygon points="176,220 256,190 234,232" fill="#f6edcf"/>
+                  <path d="M382 250 L410 232 M396 236 L396 264" stroke="#ff5026" stroke-width="2"/>
+                  <path d="M380 250 L408 232 M394 234 L394 262" stroke="#161510" stroke-width="2"/>
+                </svg>
+                <div class="jacket-foot">CUTS &amp; LISTS · 错题账房</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 枯山水：六石三组 + 三套砂纹 -->
+          <div class="art art-zen">
+            <svg viewBox="0 0 800 520" fill="none">
+              <g class="zen-pat zen-pat-ring" fill="none" stroke="#c4bba8" stroke-width="1.4">
+                <ellipse cx="172" cy="128" rx="92" ry="44"/><ellipse cx="172" cy="128" rx="116" ry="58"/><ellipse cx="172" cy="128" rx="140" ry="72" opacity="0.6"/>
+                <ellipse cx="512" cy="236" rx="150" ry="70"/><ellipse cx="512" cy="236" rx="178" ry="86" opacity="0.8"/><ellipse cx="512" cy="236" rx="206" ry="102" opacity="0.55"/><ellipse cx="512" cy="236" rx="234" ry="118" opacity="0.3"/>
+                <ellipse cx="236" cy="404" rx="112" ry="46"/><ellipse cx="236" cy="404" rx="140" ry="62" opacity="0.65"/><ellipse cx="236" cy="404" rx="168" ry="78" opacity="0.35"/>
+              </g>
+              <g class="zen-pat zen-pat-parallel" fill="none" stroke="#c4bba8" stroke-width="1.4">
+                <path d="M20 40 H780"/><path d="M20 62 H780"/><path d="M20 84 H780"/><path d="M20 106 H780"/>
+                <path d="M20 128 C120 122 220 122 300 128 C420 136 620 122 780 128"/>
+                <path d="M20 150 C120 144 210 144 292 152 C430 166 620 150 780 150" opacity="0.8"/>
+                <path d="M20 176 C110 172 180 178 250 188 C380 206 600 182 780 180" opacity="0.6"/>
+                <path d="M20 330 C120 320 200 322 300 332 C440 346 620 336 780 336"/>
+                <path d="M20 352 C120 342 200 344 300 354 C440 368 620 358 780 358"/>
+                <path d="M20 374 C120 364 170 366 230 370 M330 378 C460 388 630 380 780 380"/>
+                <path d="M20 446 C120 452 180 450 260 446 C400 440 620 450 780 448"/>
+                <path d="M20 470 C120 476 180 474 260 470 C400 464 620 474 780 472" opacity="0.7"/>
+                <path d="M20 494 H780" opacity="0.45"/>
+              </g>
+              <g class="zen-pat zen-pat-wave" fill="none" stroke="#c4bba8" stroke-width="1.4">
+                <path d="M0 96 C160 60 300 130 480 92 C620 62 700 80 800 104"/>
+                <path d="M0 122 C160 86 300 156 480 118 C620 88 700 106 800 130" opacity="0.85"/>
+                <path d="M0 148 C160 112 300 182 480 144 C620 114 700 132 800 156" opacity="0.7"/>
+                <path d="M0 322 C180 282 300 366 500 324 C640 296 720 316 800 336"/>
+                <path d="M0 348 C180 308 300 392 500 350 C640 322 720 342 800 362" opacity="0.8"/>
+                <path d="M0 374 C180 334 300 418 500 376 C640 348 720 368 800 388" opacity="0.6"/>
+                <path d="M0 430 C160 466 340 424 520 458 C640 480 720 464 800 446" opacity="0.75"/>
+                <path d="M0 458 C160 494 340 452 520 486 C640 508 720 492 800 474" opacity="0.5"/>
+              </g>
+              <g class="zen-stone">
+                <polygon points="132,130 158,66 186,58 212,120 200,138 140,138" fill="#7a7062"/>
+                <polygon points="186,58 212,120 200,138 176,138 178,84" fill="#4a5548"/>
+                <polygon points="132,130 158,66 166,72 148,132" fill="#f5f3ee" fill-opacity="0.25"/>
+              </g>
+              <g class="zen-stone">
+                <polygon points="420,246 432,144 468,118 504,196 496,252" fill="#7a7062"/>
+                <polygon points="468,118 504,196 496,252 462,252 456,164" fill="#4a5548"/>
+                <polygon points="420,246 432,144 444,140 436,246" fill="#f5f3ee" fill-opacity="0.25"/>
+                <polygon points="536,248 556,192 594,186 620,242 604,258" fill="#4a5548"/>
+                <polygon points="556,192 594,186 604,258 572,256" fill="#7a7062"/>
+                <polygon points="358,252 374,208 404,214 416,254" fill="#7a7062"/>
+                <polygon points="388,210 404,214 416,254 394,254" fill="#4a5548"/>
+              </g>
+              <g class="zen-stone">
+                <polygon points="176,414 198,348 238,344 262,408 248,424 186,424" fill="#4a5548"/>
+                <polygon points="198,348 238,344 248,420 204,418" fill="#7a7062"/>
+                <polygon points="286,418 304,374 338,378 352,416" fill="#7a7062"/>
+                <polygon points="322,376 338,378 352,416 326,418" fill="#4a5548"/>
+              </g>
+              <g stroke="#8a9a7b" stroke-width="3" stroke-linecap="round">
+                <path d="M134 138 H156 M166 139 H204 M424 252 H452 M468 253 H500 M540 256 H574 M584 257 H612 M180 424 H210 M220 425 H252 M290 418 H312 M322 419 H348"/>
+              </g>
+              <g stroke="#8a9a7b" stroke-width="1.6" stroke-linecap="round" opacity="0.7">
+                <path d="M128 142 H160 M174 143 H198 M418 258 H446 M476 258 H506 M536 263 H590 M176 431 H206 M222 432 H256 M286 425 H306"/>
+              </g>
+              <g fill="#7a7062">
+                <circle cx="216" cy="142" r="3"/><circle cx="128" cy="145" r="2.2"/><circle cx="518" cy="263" r="3"/>
+                <circle cx="618" cy="264" r="2.5"/><circle cx="164" cy="432" r="3"/><circle cx="262" cy="434" r="2.4"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- VHS：海岸公路静帧 -->
+          <svg class="art art-vhs" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="vhs-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a0a2e"/>
+                <stop offset="55%" stop-color="#5b1560"/>
+                <stop offset="100%" stop-color="#ff3d8b"/>
+              </linearGradient>
+              <linearGradient id="vhs-sea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4b1c5c"/>
+                <stop offset="100%" stop-color="#0b0616"/>
+              </linearGradient>
+              <pattern id="vhs-scan" width="4" height="5" patternUnits="userSpaceOnUse">
+                <rect width="4" height="2" fill="#000000" opacity="0.3"/>
+              </pattern>
+            </defs>
+            <rect width="800" height="320" fill="url(#vhs-sky)"/>
+            <rect y="320" width="800" height="180" fill="url(#vhs-sea)"/>
+            <circle cx="585" cy="272" r="96" fill="#ffe465"/>
+            <g fill="#b82a7a">
+              <rect x="470" y="284" width="230" height="4"/><rect x="470" y="296" width="230" height="7"/>
+              <rect x="470" y="310" width="230" height="11"/>
+            </g>
+            <g stroke="#ede5cc" stroke-opacity="0.45" stroke-linecap="round">
+              <line x1="520" y1="330" x2="640" y2="330" stroke-width="2"/><line x1="548" y1="340" x2="664" y2="340" stroke-width="2"/>
+              <line x1="500" y1="352" x2="610" y2="352" stroke-width="2"/><line x1="560" y1="366" x2="700" y2="366" stroke-width="2"/>
+              <line x1="480" y1="384" x2="600" y2="384"/><line x1="40" y1="348" x2="120" y2="348"/>
+            </g>
+            <polygon points="0,360 240,360 180,500 0,500" fill="#120b1e"/>
+            <g stroke="#000000" stroke-linecap="round">
+              <line x1="96" y1="130" x2="96" y2="368" stroke-width="6"/>
+              <line x1="64" y1="164" x2="128" y2="164" stroke-width="4"/>
+              <line x1="232" y1="222" x2="232" y2="360" stroke-width="4"/>
+              <line x1="214" y1="240" x2="250" y2="240" stroke-width="2.5"/>
+              <line x1="318" y1="268" x2="318" y2="356" stroke-width="2.5"/>
+              <line x1="308" y1="280" x2="328" y2="280" stroke-width="2"/>
+              <path d="M0 152 C40 156 74 160 96 164 M128 164 C180 196 212 226 232 240 M232 240 C270 258 300 272 318 280" stroke-width="1.6" fill="none"/>
+              <path d="M0 166 C40 170 74 170 96 168 M128 166 C180 206 212 236 232 246" stroke-width="1.2" fill="none" opacity="0.8"/>
+            </g>
+            <polyline points="0,392 120,372 220,358 310,350" stroke="#ede5cc" stroke-opacity="0.5" stroke-width="3" fill="none"/>
+            <rect width="800" height="500" fill="url(#vhs-scan)"/>
+          </svg>
+
+          <!-- 维多利亚植物：山茶刻线图版 -->
+          <svg class="art art-botanical" viewBox="0 0 520 560" fill="none" data-focus="all">
+<g stroke="#2d4a2d" fill="none" stroke-linecap="round">
+    <path d="M136 548 C176 456 214 386 234 296 C252 216 300 158 362 112" stroke-width="1.9"/>
+    <path d="M216 388 C260 378 308 392 366 436 M234 304 C192 290 156 262 138 226 M268 218 C312 222 344 210 376 186 M204 404 C200 414 202 420 206 426" stroke-width="1.3"/>
+  </g>
+<g class="bp-part bp-leaves">
+<path d="M366 436 L359.7 433.1 L353.5 429.5 L349 429.5 L343.1 425.3 L339.6 427.2 L334.1 422.8 L331.2 426.1 L326.2 421.9 L323.5 426.4 L319 422.7 L316.3 428.1 L312.1 425.1 L309.1 431 L305.2 429.1 L301.8 434.9 L297.9 434.1 L294.1 439.6 L290 440 L285.7 444.6 L281.4 446.1 L276.7 449.6 L272 452 L272 452 L276.3 454.9 L280.5 458.6 L285.1 460.3 L289.6 464.6 L294.3 464.9 L299.2 469.4 L303.9 468.4 L309.1 472.8 L313.7 470.3 L319.1 474.3 L323.5 470.5 L329.1 473.7 L333.1 468.8 L338.7 470.9 L342.2 465.1 L347.5 465.7 L350.5 459.4 L355.2 458.2 L357.8 451.7 L361.6 448.5 L363.8 442.1 L366 436 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M356.9 437.5 L353.9 430.5 M352.7 438.8 L349.4 430.6 M348.2 439.1 L343.7 427 M344.2 440.7 L340.1 428.8 M339.7 440.8 L334.8 424.9 M335.8 442.5 L331.7 428.1 M331.4 442.4 L326.8 424.3 M327.5 444.2 L324 428.5 M323.2 444.1 L319.5 425.2 M319.3 445.9 L316.7 430.2 M315.1 445.8 L312.5 427.6 M311.1 447.5 L309.4 432.9 M306.8 447.4 L305.4 431.3 M302.7 448.9 L301.9 436.6 M298.4 448.9 L298 435.9 M294.2 450.2 L294.1 440.9 M289.8 450.3 L290 441.2 M285.4 451.2 L285.7 445.4" stroke="#2d4a2d" stroke-width="0.55" stroke-opacity="0.75"/>
+<path d="M357.8 439.7 Q349.7 435.6 353.5 429.5 M357.8 439.7 Q353.8 445.1 361.6 448.5 M345.5 444.5 Q336.6 436.8 339.6 427.2 M345.5 444.5 Q342.1 452.9 350.5 459.4 M332.9 448.2 Q323.6 436 326.2 421.9 M332.9 448.2 Q329.9 460.5 338.7 470.9 M320.2 450.9 Q312.3 440.5 316.3 428.1 M320.2 450.9 Q315.9 461.7 323.5 470.5 M307.3 452.6 Q300.3 441.8 305.2 429.1 M307.3 452.6 Q302.3 463.7 309.1 472.8 M294.2 453.2 Q288.2 447.4 294.1 439.6 M294.2 453.2 Q288.3 460.1 294.3 464.9 M280.9 452.8 Q275.2 450.5 281.4 446.1 M280.9 452.8 Q274.8 456.7 280.5 458.6" stroke="#2d4a2d" stroke-width="0.8" fill="none"/>
+<path d="M366 436 Q321.3 457.8 272 452" stroke="#2d4a2d" stroke-width="1.2" fill="none"/>
+<path d="M138 226 L136.3 219.7 L134.5 212.8 L131 209.6 L128.9 202.7 L124.4 201.4 L121.9 194.7 L116.7 195.3 L113.7 189.1 L108.2 191.2 L104.6 185.9 L99 189.1 L95 185 L89.4 189 L85.2 186.2 L79.8 190.7 L75.4 189.3 L70.4 193.8 L65.8 193.9 L61.1 198.1 L56.7 199.6 L52.3 203.2 L48 206 L48 206 L52.3 208.2 L56.6 211.3 L60.7 212.7 L64.6 216.7 L68.5 217.3 L72.1 221.9 L76 221.6 L79.2 226.5 L83.2 225.3 L86.1 230.2 L90.3 228.2 L93 232.8 L97.5 230.2 L100.3 234.1 L105.1 231.1 L108.1 234.1 L113.3 231 L116.8 232.8 L122.3 229.9 L126.6 230.3 L132.3 227.9 L138 226 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131.2 220.2 L134.1 213.7 M127.4 218.1 L130.6 210.6 M123.8 215.3 L128.3 204.2 M119.8 213.8 L123.9 202.9 M116.1 211.2 L121.2 196.7 M111.9 210.3 L116.1 197.1 M108.1 208 L113 191.4 M103.7 207.5 L107.6 193.2 M99.8 205.6 L104 188.2 M95.3 205.5 L98.5 191.1 M91.3 203.9 L94.6 187.2 M86.8 204.2 L89.1 190.9 M82.6 203.1 L84.9 188.2 M78.2 203.6 L79.6 192.2 M74 202.9 L75.2 190.9 M69.6 203.7 L70.3 195 M65.3 203.4 L65.7 195 M60.9 204.2 L61.1 198.8" stroke="#2d4a2d" stroke-width="0.55" stroke-opacity="0.75"/>
+<path d="M130.2 222.2 Q126.5 216.2 134.5 212.8 M130.2 222.2 Q122.5 225 126.6 230.3 M118.5 217.3 Q115.6 208.1 124.4 201.4 M118.5 217.3 Q110 222.9 113.3 231 M106.5 213.3 Q104.2 199.9 113.7 189.1 M106.5 213.3 Q97.5 222.4 100.3 234.1 M94.3 210.1 Q90.8 198.3 99 189.1 M94.3 210.1 Q86.4 217.9 90.3 228.2 M81.9 207.9 Q77.7 195.7 85.2 186.2 M81.9 207.9 Q74.7 215.9 79.2 226.5 M69.4 206.4 Q64 198.8 70.4 193.8 M69.4 206.4 Q63.1 210.6 68.5 217.3 M56.6 205.9 Q50.8 201.4 56.7 199.6 M56.6 205.9 Q50.7 207.3 56.6 211.3" stroke="#2d4a2d" stroke-width="0.8" fill="none"/>
+<path d="M138 226 Q95.6 204.3 48 206" stroke="#2d4a2d" stroke-width="1.2" fill="none"/>
+<path d="M206 426 L200.1 423.8 L194 421.1 L189.7 421.5 L183.9 418.3 L180.5 420.3 L175 416.9 L172.3 420.3 L167.1 417.1 L164.7 421.5 L159.9 418.8 L157.6 424 L153.1 421.9 L150.7 427.6 L146.6 426.5 L143.9 432.1 L139.9 432.1 L136.9 437.5 L133.1 438.4 L129.7 443.2 L125.8 445.2 L122 449.1 L118 452 L118 452 L122.4 453.8 L127 456.4 L131.5 457.2 L136.4 460.2 L140.8 459.8 L145.9 463 L150.1 461.4 L155.4 464.6 L159.4 461.9 L164.8 464.7 L168.5 460.9 L173.9 463.1 L177.1 458.3 L182.4 459.5 L185.2 454.1 L190.1 454.1 L192.5 448.2 L196.8 446.8 L198.9 440.7 L202.3 437.6 L204.1 431.6 L206 426 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M197.5 428 L194.4 421.9 M193.6 429.5 L190.2 422.4 M189.3 430.2 L184.6 419.7 M185.6 432 L181.2 421.7 M181.3 432.5 L175.8 418.8 M177.7 434.4 L172.9 422 M173.5 434.9 L167.8 419.2 M169.9 436.9 L165.3 423.3 M165.7 437.3 L160.6 421 M162.1 439.4 L158.1 425.8 M158 439.9 L153.7 424.1 M154.3 441.9 L151.1 429.3 M150.3 442.5 L147 428.4 M146.5 444.4 L144.2 433.6 M142.4 445.1 L140.2 433.6 M138.5 446.8 L137.1 438.6 M134.5 447.6 L133.2 439.5 M130.5 449.1 L129.8 443.9" stroke="#2d4a2d" stroke-width="0.55" stroke-opacity="0.75"/>
+<path d="M198.5 429.9 Q190.5 427.2 194 421.1 M198.5 429.9 Q194.6 435.5 202.3 437.6 M187 435.3 Q178 429.5 180.5 420.3 M187 435.3 Q184 443.4 192.5 448.2 M175.3 439.9 Q165.4 430.2 167.1 417.1 M175.3 439.9 Q173.1 451.4 182.4 459.5 M163.4 443.8 Q154.7 435.6 157.6 424 M163.4 443.8 Q160.2 454 168.5 460.9 M151.3 447 Q143.2 438.4 146.6 426.5 M151.3 447 Q147.6 457.5 155.4 464.6 M139 449.5 Q132.2 445.2 136.9 437.5 M139 449.5 Q134.1 456.3 140.8 459.8 M126.5 451.2 Q120.4 449.9 125.8 445.2 M126.5 451.2 Q121 455.5 127 456.4" stroke="#2d4a2d" stroke-width="0.8" fill="none"/>
+<path d="M206 426 Q164.8 448.6 118 452" stroke="#2d4a2d" stroke-width="1.2" fill="none"/>
+<path d="M284 206 L285.6 211.5 L287.3 217.5 L290.4 220.3 L292.4 226.3 L296.4 227.2 L298.9 233 L303.4 232.3 L306.3 237.6 L311.1 235.5 L314.4 239.9 L319.2 236.7 L322.9 240.2 L327.5 236.2 L331.4 238.5 L335.8 234.1 L339.8 235 L343.8 230.6 L347.7 230.2 L351.4 226.1 L355.1 224.4 L358.6 220.8 L362 218 L362 218 L358.1 216.5 L354.2 214.1 L350.5 213.2 L346.9 210 L343.5 209.8 L340.2 206 L336.9 206.6 L334 202.5 L330.7 203.8 L328 199.7 L324.6 201.8 L322.1 197.9 L318.4 200.5 L316 197.2 L312 200.1 L309.4 197.6 L305.1 200.6 L302.1 199.2 L297.5 202 L293.8 201.8 L288.9 204.2 L284 206 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M290 210.9 L287.6 216.7 M293.4 212.6 L290.7 219.3 M296.5 214.9 L292.9 224.9 M300.1 216 L296.8 225.8 M303.3 218.2 L299.4 231.2 M307 218.8 L303.8 230.6 M310.4 220.6 L306.8 235.5 M314.2 220.8 L311.4 233.7 M317.6 222.3 L314.8 237.8 M321.5 222.1 L319.5 235 M325 223.2 L323.2 238.2 M328.8 222.7 L327.7 234.6 M332.5 223.4 L331.6 236.6 M336.3 222.6 L335.8 232.7 M340 222.9 L339.8 233.6 M343.7 221.9 L343.8 229.6 M347.4 221.7 L347.7 229.2 M351 220.7 L351.3 225.4" stroke="#2d4a2d" stroke-width="0.55" stroke-opacity="0.75"/>
+<path d="M290.8 209.1 Q295 214.2 287.3 217.5 M290.8 209.1 Q298.2 206.3 293.8 201.8 M301.1 212.9 Q304.7 220.9 296.4 227.2 M301.1 212.9 Q309 207.7 305.1 200.6 M311.5 215.9 Q314.8 227.6 306.3 237.6 M311.5 215.9 Q319.7 207.4 316 197.2 M322.1 217.9 Q326.6 228.2 319.2 236.7 M322.1 217.9 Q329.3 210.8 324.6 201.8 M332.8 219.1 Q338 229.7 331.4 238.5 M332.8 219.1 Q339.3 211.7 334 202.5 M343.6 219.4 Q349.6 225.9 343.8 230.6 M343.6 219.4 Q349.5 215.5 343.5 209.8 M354.6 218.9 Q360.8 222.6 355.1 224.4 M354.6 218.9 Q360.3 217.4 354.2 214.1" stroke="#2d4a2d" stroke-width="0.8" fill="none"/>
+<path d="M284 206 Q321.2 223.9 362 218" stroke="#2d4a2d" stroke-width="1.2" fill="none"/>
+</g>
+<g class="bp-part bp-bud">
+<path d="M376 186 C358 158 360 124 386 104 C412 122 416 158 392 190 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.6"/>
+<path d="M372 180 C364 152 372 126 386 110 M380 184 C374 154 380 128 388 112 M388 184 C394 158 394 134 390 116" stroke="#6b3a3a" stroke-width="0.95" fill="none"/>
+<path d="M364 170 C370 150 376 134 380 120 M362 160 C368 146 372 136 376 126" stroke="#2d4a2d" stroke-width="0.6"/>
+<path d="M368 190 L384 172 L400 192 M362 196 L380 180 L404 198" stroke="#2d4a2d" stroke-width="1.2" fill="none"/>
+<path d="M368 190 C362 178 356 172 348 168 M398 192 C406 182 414 178 422 176" stroke="#2d4a2d" stroke-width="1" fill="none"/>
+</g>
+<g class="bp-part bp-flower">
+<g>
+<path d="M216 292 C231.5 270.9 237.2 239.6 205.3 215.2 Q194.8 212.8 186.9 220.1 C171.5 257.2 192.1 281.4 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5"/>
+<path d="M207.8 281.8 Q188.3 261.8 174.7 240.3 M208.8 281.5 Q191.8 260 179.4 237.3 M209.8 281.2 Q195.2 258.3 184.1 234.3 M210.8 281 Q198.7 256.5 188.8 231.4 M211.9 280.7 Q202.1 254.7 193.5 228.4 M212.9 280.4 Q205.5 252.9 198.2 225.5 M213.9 280.1 Q209.4 252.8 203.7 225.7 M214.9 279.9 Q213.3 252.6 209.3 225.9 M216 279.6 Q217.1 252.4 214.8 226.1 M217 279.3 Q221 252.2 220.4 226.3 M218 279 Q224.9 252 225.9 226.5" stroke="#6b3a3a" stroke-width="0.7" fill="none" opacity="0.85"/>
+<path d="M216 292 C239.7 301.2 269.5 298.7 281.3 262.4 Q280.5 251.7 271.2 246.3 C233.4 241 218.1 266.6 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5"/>
+<path d="M223.4 281.1 Q234.9 257.9 249.6 239.7 M223.9 282 Q237.6 260.7 253.7 243.4 M224.5 282.9 Q240.2 263.5 257.8 247.1 M225.1 283.8 Q242.9 266.3 261.9 250.8 M225.6 284.7 Q245.5 269.1 266 254.5 M226.2 285.6 Q248.2 271.9 270.1 258.2 M226.7 286.5 Q249.5 275.5 271.7 263.5 M227.3 287.4 Q250.9 279.1 273.2 268.8 M227.9 288.3 Q252.2 282.7 274.7 274.1 M228.4 289.2 Q253.6 286.3 276.2 279.4 M229 290.1 Q255 290 277.7 284.7" stroke="#6b3a3a" stroke-width="0.7" fill="none" opacity="0.85"/>
+<path d="M216 292 C215.5 318.2 228.7 347 268.9 348.8 Q278.8 344.7 281.1 334.2 C272.4 294.9 241.7 286.9 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5"/>
+<path d="M228.6 295.7 Q256 300.9 279.5 310.7 M227.9 296.5 Q254.2 304.3 277.4 315.8 M227.2 297.3 Q252.4 307.7 275.2 320.9 M226.6 298.1 Q250.6 311.1 273.1 326 M225.9 298.9 Q248.8 314.6 270.9 331.2 M225.2 299.7 Q247 318 268.8 336.3 M224.5 300.5 Q243.9 320.4 264.1 339.3 M223.8 301.3 Q240.9 322.7 259.4 342.3 M223.1 302.2 Q237.8 325.1 254.8 345.3 M222.5 303 Q234.7 327.5 250.1 348.3 M221.8 303.8 Q231.7 329.8 245.4 351.3" stroke="#6b3a3a" stroke-width="0.7" fill="none" opacity="0.85"/>
+<path d="M216 292 C191.4 298.5 168.8 318 180.6 354.3 Q187.5 362.5 198.2 361.4 C231.9 343.5 229.2 313.7 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5"/>
+<path d="M216.4 305.1 Q220.8 330.7 219.5 354.1 M215.4 304.7 Q217 330 214 353.5 M214.5 304.3 Q213.2 329.3 208.5 352.9 M213.5 303.9 Q209.4 328.6 203.1 352.3 M212.5 303.5 Q205.6 327.9 197.6 351.8 M211.5 303.1 Q201.8 327.2 192.1 351.2 M210.5 302.7 Q198.6 325 187.7 347.8 M209.5 302.3 Q195.4 322.9 183.4 344.4 M208.6 301.9 Q192.1 320.8 179 341 M207.6 301.5 Q188.9 318.7 174.7 337.6 M206.6 301.1 Q185.7 316.6 170.3 334.2" stroke="#6b3a3a" stroke-width="0.7" fill="none" opacity="0.85"/>
+<path d="M216 292 C201.1 270.5 173.4 254.9 139.9 277.1 Q134.2 286.3 138.5 296.1 C168.6 322.8 198.2 311.2 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.5"/>
+<path d="M203.7 296.5 Q178.4 308.3 153.6 314.2 M203.7 295.4 Q177.9 304.5 152.4 308.8 M203.8 294.3 Q177.3 300.7 151.1 303.4 M203.9 293.3 Q176.8 296.8 149.8 298 M204 292.2 Q176.2 293 148.6 292.6 M204 291.2 Q175.7 289.2 147.3 287.2 M204.1 290.1 Q176.7 285.5 149.3 282 M204.2 289 Q177.8 281.7 151.3 276.8 M204.3 288 Q178.9 278 153.3 271.7 M204.3 286.9 Q180 274.3 155.3 266.5 M204.4 285.9 Q181.1 270.6 157.3 261.3" stroke="#6b3a3a" stroke-width="0.7" fill="none" opacity="0.85"/>
+</g><g>
+<path d="M216 292 C234.5 286.8 251 271.9 240.3 246.6 Q235.2 239.4 226.6 241.6 C202.1 254.2 205.2 276.1 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.4"/>
+<path d="M216.3 279.3 Q210.9 261.7 211.1 246.1 M217.2 279.7 Q214.7 262.3 216.4 246.5 M218.2 280 Q218.5 263 221.6 247 M219.2 280.4 Q222.3 263.6 226.8 247.4 M220.1 280.7 Q226.1 264.3 232.1 247.8 M221.1 281.1 Q229.4 266.2 236.4 250.8 M222 281.4 Q232.7 268.2 240.7 253.9 M223 281.8 Q236.1 270.1 244.9 256.9 M223.9 282.1 Q239.4 272.1 249.2 260" stroke="#6b3a3a" stroke-width="0.65" fill="none"/>
+<path d="M216 292 C226.1 308.3 244.9 320.1 266.4 302.8 Q271.9 295.9 267.4 288.3 C248.5 268.2 228.3 277.2 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.4"/>
+<path d="M228.3 288.8 Q243.7 278.7 258.8 274.7 M228.2 289.8 Q244.1 282.6 259.8 279.8 M228.1 290.8 Q244.6 286.4 260.8 285 M228 291.8 Q245 290.2 261.9 290.1 M228 292.8 Q245.4 294.1 262.9 295.3 M227.9 293.8 Q244.5 297.8 261.2 300.2 M227.8 294.9 Q243.5 301.5 259.4 305.2 M227.8 295.9 Q242.6 305.3 257.7 310.2 M227.7 296.9 Q241.6 309 255.9 315.1" stroke="#6b3a3a" stroke-width="0.65" fill="none"/>
+<path d="M216 292 C203.6 306.6 198.2 328.2 221.3 343.2 Q229.5 346.3 235.4 339.7 C248.7 315.6 233.8 299.1 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.4"/>
+<path d="M222.8 302.7 Q237.2 314.3 245.7 327.3 M221.9 302.9 Q233.7 315.9 241.1 329.9 M220.9 303.2 Q230.2 317.4 236.5 332.5 M219.9 303.4 Q226.7 319 232 335.1 M218.9 303.6 Q223.1 320.6 227.4 337.6 M217.9 303.9 Q219.3 320.9 222.1 337.5 M216.9 304.1 Q215.4 321.1 216.9 337.4 M216 304.4 Q211.6 321.4 211.6 337.2 M215 304.6 Q207.7 321.6 206.3 337.1" stroke="#6b3a3a" stroke-width="0.65" fill="none"/>
+<path d="M216 292 C198.2 284.7 176.1 286.3 168.9 312.9 Q168.5 321.7 176.6 325.2 C203.7 330.4 214.8 311.2 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.4"/>
+<path d="M208 301.8 Q201.4 319 191.6 331.2 M207.4 300.9 Q198.8 316.2 187.7 327.6 M206.9 300.1 Q196.2 313.3 183.9 324 M206.4 299.2 Q193.6 310.5 180 320.5 M205.8 298.4 Q191 307.6 176.1 316.9 M205.3 297.5 Q189.5 304.1 174.6 311.9 M204.7 296.6 Q188.1 300.5 173.1 306.8 M204.2 295.8 Q186.7 296.9 171.6 301.8 M203.7 294.9 Q185.3 293.3 170.1 296.8" stroke="#6b3a3a" stroke-width="0.65" fill="none"/>
+</g><g>
+<path d="M216 292 C226.1 295.9 238.1 294.8 238.9 281.1 Q240.6 274.8 234.1 274.2 C220.9 270.2 215.8 281.2 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.2"/>
+<path d="M216 292 C207.6 298.8 202.5 309.7 214 317.3 Q218.6 321.9 222.4 316.5 C232.4 307.1 225.5 297.2 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.2"/>
+<path d="M216 292 C214.4 281.3 207.4 271.4 195.1 277.6 Q188.8 279.3 191.6 285.2 C194.7 298.6 206.8 297.6 216 292 Z" fill="#faf5ef" stroke="#2d4a2d" stroke-width="1.2"/>
+</g>
+<path d="M220 292 L233 292 M219.8 293.3 L235.4 298.7 M219.2 294.5 L234.9 306.8 M218.8 294.8 L235.4 311.4 M217.8 295.6 L223.4 307.3 M216.5 296 L218.5 312.3 M216 296 L216 316 M214.7 295.8 L207 318 M213.5 295.2 L205.5 305.4 M213.2 294.8 L201.5 306.5 M212.4 293.8 L194.4 302.5 M212 292.5 L188.7 295.3 M212 292 L199 292 M212.2 290.7 L196.6 285.3 M212.8 289.5 L197.1 277.2 M213.2 289.2 L196.6 272.6 M214.2 288.4 L208.6 276.7 M215.5 288 L213.5 271.7 M216 288 L216 268 M217.3 288.2 L225 266 M218.5 288.8 L226.5 278.6 M218.8 289.2 L230.5 277.5 M219.6 290.2 L237.6 281.5 M220 291.5 L243.3 288.7" stroke="#2d4a2d" stroke-width="0.7"/>
+<g fill="#8b6914"><circle cx="233" cy="292" r="1.9"/><circle cx="235.4" cy="298.7" r="1.9"/><circle cx="234.9" cy="306.8" r="1.9"/><circle cx="235.4" cy="311.4" r="1.9"/><circle cx="223.4" cy="307.3" r="1.9"/><circle cx="218.5" cy="312.3" r="1.9"/><circle cx="216" cy="316" r="1.9"/><circle cx="207" cy="318" r="1.9"/><circle cx="205.5" cy="305.4" r="1.9"/><circle cx="201.5" cy="306.5" r="1.9"/><circle cx="194.4" cy="302.5" r="1.9"/><circle cx="188.7" cy="295.3" r="1.9"/><circle cx="199" cy="292" r="1.9"/><circle cx="196.6" cy="285.3" r="1.9"/><circle cx="197.1" cy="277.2" r="1.9"/><circle cx="196.6" cy="272.6" r="1.9"/><circle cx="208.6" cy="276.7" r="1.9"/><circle cx="213.5" cy="271.7" r="1.9"/><circle cx="216" cy="268" r="1.9"/><circle cx="225" cy="266" r="1.9"/><circle cx="226.5" cy="278.6" r="1.9"/><circle cx="230.5" cy="277.5" r="1.9"/><circle cx="237.6" cy="281.5" r="1.9"/><circle cx="243.3" cy="288.7" r="1.9"/></g>
+</g>
+</svg>
+        </div>
+
+        <div class="hero-copy">
+          <p class="eyebrow" id="hero-date">—</p>
+          <h1><span class="title-text">错题账房</span><span class="seal-mark" aria-hidden="true">账</span></h1>
+          <p class="hero-sub">解题附赠；记账、量化、找弱点才是本体。</p>
+          <p class="plate-latin" aria-hidden="true"><em>Causa errandi</em> · Tabula III</p>
+          <div class="hero-meta">
+            <span class="pill" id="data-source">正在读取账本…</span>
+            <span class="pill" id="generated-at">—</span>
+          </div>
+          <div class="botanical-note" id="botanical-note-box">
+            <div class="bn-head">
+              <span class="bn-index" id="plant-part-label">Pl. III · 整幅图版</span>
+              <button type="button" class="link-btn" id="plant-reset" hidden>返回整幅图</button>
+            </div>
+            <p id="plant-note" aria-live="polite">点选图版部位 i、ii、iii，对照查看各区块的观察手记。</p>
+          </div>
+        </div>
+
+        <div class="osd" aria-hidden="true">
+          <span class="osd-tl" id="vhs-osd-status">▶ PLAY</span>
+          <span class="osd-tr">SP · TAPE 01</span>
+          <span class="osd-bl" id="vhs-osd-date">DEC 25 2026</span>
+          <span class="osd-br" id="vhs-osd-count">00:00:00</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-stats" id="hero-stats" aria-label="总览"></div>
+        <!-- 首屏速览：本周提分 Top3 + 待核数 + 今日建议 + 一键行动（app.js renderQuick 渲染） -->
+        <div class="quick" id="hero-quick" aria-label="今日速览与行动"></div>
+        <div class="zen-patterns" role="group" aria-label="砂纹选择">
+          <button type="button" class="pattern-btn" data-zen-pattern="parallel" aria-pressed="false">平行纹</button>
+          <button type="button" class="pattern-btn" data-zen-pattern="ring" aria-pressed="true">环纹</button>
+          <button type="button" class="pattern-btn" data-zen-pattern="wave" aria-pressed="false">曲纹</button>
+        </div>
+        <div class="plant-parts" role="group" aria-label="图版部位">
+          <button type="button" class="part-btn" data-plant-part="flower" aria-pressed="false">i 花 · 重点</button>
+          <button type="button" class="part-btn" data-plant-part="bud" aria-pressed="false">ii 花苞 · 待核</button>
+          <button type="button" class="part-btn" data-plant-part="leaves" aria-pressed="false">iii 叶 · 脉络</button>
+        </div>
+      </div>
+
+      <div class="transport" aria-label="走带控制">
+        <button type="button" class="transport-key" id="vhs-top">⏮ 顶部</button>
+        <button type="button" class="transport-key is-play" id="vhs-refresh">▶ 刷新账本</button>
+        <button type="button" class="transport-key" id="vhs-potential">⏭ 薄弱点</button>
+        <button type="button" class="transport-key" id="vhs-reset">■ 复位检索</button>
+      </div>
+
+      <div class="liner" aria-label="内页曲表与手记">
+        <div class="liner-head">
+          <div class="side-selector" role="group" aria-label="切换唱片面">
+            <button type="button" class="side-tab" data-liner-side="A" aria-pressed="true">SIDE A · 薄弱点</button>
+            <button type="button" class="side-tab" data-liner-side="B" aria-pressed="false">SIDE B · 本周</button>
+          </div>
+          <span class="liner-meta">33⅓ RPM · STEREO</span>
+        </div>
+        <div class="running-order" id="liner-tracks" role="listbox" aria-label="曲目列表"></div>
+        <div class="liner-insert">
+          <p class="liner-kicker" id="liner-kicker">CUT 01 · TAKE 01</p>
+          <p class="liner-note" id="liner-note" aria-live="polite">选择上方任一曲目，阅读它的题签与证据。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 同步状态与 AI 量化解读（跨主题共享功能区，不影响下半页七套独立版式） -->
+    <section class="ops-bar" id="ops-bar" aria-label="账本同步与 AI 分析">
+      <div class="ops-bar-main">
+        <div class="ops-status">
+          <span class="ops-dot" id="ops-dot" aria-hidden="true"></span>
+          <div class="ops-status-text">
+            <strong id="sync-state-text">正在检查账本同步状态…</strong>
+            <small id="sync-path-hint">收件夹读取中</small>
+          </div>
+        </div>
+        <div class="ops-actions">
+          <button type="button" class="ops-btn is-primary" id="bar-btn-sync">立即同步</button>
+          <button type="button" class="ops-btn" id="bar-btn-ai">AI 量化解读</button>
+          <button type="button" class="ops-btn" id="bar-btn-chat">💬 分析助手</button>
+          <button type="button" class="ops-btn" id="bar-btn-exams" title="考试记录：分数趋势与弱项分析">📝 考试记录</button>
+          <button type="button" class="ops-btn" id="bar-btn-logs" aria-expanded="false" aria-controls="sync-log-box">同步记录</button>
+          <button type="button" class="ops-btn is-ghost" id="bar-btn-settings">设置路径与密钥</button>
+          <button type="button" class="ops-btn is-ghost" id="bar-btn-tutorial" title="查看新手使用教程">? 教程</button>
+        </div>
+      </div>
+
+      <div class="sync-log-box" id="sync-log-box" hidden>
+        <div class="sync-log-head"><span>最近同步日志（只存本次打开期间）</span><button type="button" class="ops-mini" id="sync-log-close">收起</button></div>
+        <ul id="sync-log-list"></ul>
+      </div>
+
+      <div class="ai-panel" id="ai-panel" hidden>
+        <div class="ai-panel-head">
+          <div>
+            <h2>AI 量化解读</h2>
+            <p class="ai-meta" id="ai-meta">把后台算好的提分潜力 P、F/W/I、掌握度、复发率、错因分布和周报喂给大模型，让它出分析，不让它自己算数。</p>
+          </div>
+          <div class="ai-panel-btns">
+            <button type="button" class="ops-btn is-primary" id="ai-btn-generate">生成分析报告</button>
+            <button type="button" class="ops-btn" id="ai-btn-demo" title="用当前页面上的演示数据试跑一次，不覆盖真实报告">演示数据试算</button>
+            <button type="button" class="ops-btn" id="ai-btn-ctx" aria-expanded="false" aria-controls="ai-ctx-wrap">查看模型看到的数据</button>
+            <button type="button" class="ops-btn is-ghost" id="ai-btn-help" title="AI 分析是怎么做的">? 说明</button>
+            <button type="button" class="ops-btn is-ghost" id="ai-btn-close">收起</button>
+          </div>
+        </div>
+        <p class="ai-status" id="ai-status" aria-live="polite"></p>
+        <div class="ai-output" id="ai-output"></div>
+        <div class="ai-ctx-wrap" id="ai-ctx-wrap" hidden>
+          <div class="ai-ctx-note">下面就是每次点「生成分析报告」时，后端实际发给大模型的全部量化数据（不含任何密钥）：</div>
+          <pre id="ai-ctx-text"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="empty panel" id="empty-state" hidden>
+      <img src="assets/logo.jpg" alt="" class="empty-logo">
+      <h2>账本还没生成</h2>
+      <p id="empty-text">还没有找到真实账本 <code>shared/ledger.json</code>。点「打开设置」选好收件夹、填上密钥，回来点「立即同步」；也可以先载入演示数据看界面。</p>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-empty-settings" type="button">打开设置</button>
+        <button class="btn" id="btn-empty-sync" type="button">立即同步导入</button>
+        <button class="btn ghost" id="btn-demo" type="button">载入演示数据</button>
+        <button class="btn ghost" id="btn-empty-refresh" type="button">重新读取</button>
+        <button class="btn ghost" id="btn-empty-tutorial" type="button">新手使用教程</button>
+      </div>
+    </section>
+
+    <!-- 下半页主体：每个主题由 body-views.js 用完全不同的结构与组件渲染，不再共用方框网格 -->
+    <div id="dashboard">
+      <div id="theme-body"></div>
+    </div>
+    </div>
+
+    <!-- 分析助手：默认与看板并排的右侧对话栏（可单独拎出成浮窗 / 可收起，快捷键 C） -->
+    <aside class="chat-panel" id="chat-panel" aria-label="分析助手对话"></aside>
+  </main>
+
+  <button type="button" class="chat-fab" id="chat-fab" title="打开分析助手（快捷键 C）" aria-label="打开分析助手" hidden><img src="assets/logo.jpg" alt="" width="22" height="22"></button>
+
+  <footer class="footer">
+    <div class="seal" id="brand-seal">
+      <img src="assets/logo.jpg" alt="糖果城的小母牛">
+      <div class="seal-text">
+        <strong>糖果城的小母牛</strong>
+        <span id="seal-status">正在校验正版标识…</span>
+      </div>
+      <code id="fingerprint">ZF-····-····-····</code>
+    </div>
+    <p class="foot-note">
+      <span id="app-version">错题账房</span> · 数据只在本机 ·
+      <span id="data-dir" title="">数据目录</span>
+    </p>
+  </footer>
+
+  <!-- 独立设置页（覆盖层）：文件夹、密钥、模型、自动同步与自检 -->
+  <div class="settings-view" id="settings-view" role="dialog" aria-modal="true" aria-label="错题账房设置" hidden>
+    <header class="settings-topbar">
+      <button type="button" class="st-btn" id="btn-close-settings">← 返回看板</button>
+      <h2>账房设置</h2>
+      <span class="settings-dirty" id="settings-dirty" hidden>有未保存修改</span>
+      <div class="settings-top-actions">
+        <button type="button" class="st-btn" id="btn-settings-tutorial" title="设置页使用说明">? 使用说明</button>
+        <button type="button" class="st-btn" id="btn-settings-doctor-top">自检环境</button>
+        <button type="button" class="st-btn is-primary" id="btn-settings-save-top">保存设置</button>
+      </div>
+    </header>
+
+    <div class="settings-body">
+      <p class="settings-lead">参考「数据账房」的设置方式：路径、密钥、模型都在这一页改。<strong>密钥用系统加密单独存本机</strong>，写进 <code>config.toml</code> 的只是 <code>env:</code> 环境变量引用，不会明文落地。</p>
+
+      <!-- A 文件夹 -->
+      <section class="st-card" id="st-card-paths">
+        <div class="st-card-head"><h3>文件夹与数据文件</h3><div class="st-head-right"><span>账本导出到哪儿、看板就从哪儿读</span><button type="button" class="st-help-btn" data-tut-topic="paths" title="文件夹怎么选才不出错">?</button></div></div>
+        <div class="st-card-body">
+          <div class="st-field">
+            <label for="set-workspaceDir">账房数据保存目录（生成 <code>shared/ledger.json</code> 的地方）</label>
+            <div class="st-input-row">
+              <input id="set-workspaceDir" type="text" spellcheck="false" placeholder="留空使用默认目录">
+              <button type="button" class="st-btn" data-choose="workspace">选择文件夹…</button>
+              <button type="button" class="st-btn" data-open="workspace">打开</button>
+            </div>
+            <p class="st-hint">默认：<code id="hint-default-ws">客户端数据目录</code> · <button type="button" class="st-link" data-reset="workspaceDir">恢复默认</button> · 配置写在 <code id="hint-config-path">config.toml</code></p>
+          </div>
+
+          <div class="st-field">
+            <label for="set-inboxDir">错题图片收件夹（错题照片就丢进这个文件夹）</label>
+            <div class="st-input-row">
+              <input id="set-inboxDir" type="text" spellcheck="false" placeholder="默认：数据目录/inbox">
+              <button type="button" class="st-btn" data-choose="inbox">选择文件夹…</button>
+              <button type="button" class="st-btn" data-open="inbox">打开</button>
+            </div>
+            <p class="st-hint">支持 jpg / jpeg / png / webp / bmp / heic。点「同步」时自动压缩、哈希去重、直接交给视觉大模型识别并入自有题库，成功后归档到 <code>shared/photos</code>。 · <button type="button" class="st-link" data-reset="inboxDir">恢复默认</button></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- A2 学科显示 -->
+      <section class="st-card" id="st-card-subjects">
+        <div class="st-card-head"><h3>学科显示（高中九门）</h3><div class="st-head-right"><span>默认九门全开；关掉的学科不显示，识图 / 判因 / 导出也不会归到这些学科</span><button type="button" class="st-help-btn" data-tut-topic="subjects" title="学科开关怎么用">?</button></div></div>
+        <div class="st-card-body">
+          <p class="st-hint">看板下方的<strong>学科分类标签</strong>、AI 分析口径和识图白名单都跟着这里走：只留需要的科目（比如数学 / 物理 / 化学 / 生物 / 英语），模型就不会再把生物题判成历史。识图结果里出现未启用学科或学科把握太低时，会自动落到「未分类」，不会硬塞进别的科目。</p>
+          <div class="subject-checks" id="set-subjects" role="group" aria-label="启用学科">
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="语文" checked><span>语文</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="数学" checked><span>数学</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="英语" checked><span>英语</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="物理" checked><span>物理</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="化学" checked><span>化学</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="生物" checked><span>生物</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="政治" checked><span>政治</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="历史" checked><span>历史</span></label>
+            <label class="subject-check"><input type="checkbox" class="set-subject-cb" value="地理" checked><span>地理</span></label>
+          </div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn" id="btn-subjects-all">九科全开</button>
+            <button type="button" class="st-btn" id="btn-subjects-science">理科 + 英语（数理化生英）</button>
+          </div>
+          <p class="st-hint" id="set-subjects-hint">当前启用 9 门。保存设置后会立即重导出一版账本，看板的学科标签同步更新。</p>
+        </div>
+      </section>
+
+      <!-- B 同步与运行环境 -->
+      <section class="st-card" id="st-card-sync">
+        <div class="st-card-head"><h3>同步与运行环境</h3><div class="st-head-right"><span>独立运行，不依赖任何外部服务</span><button type="button" class="st-help-btn" data-tut-topic="sync" title="同步是怎么跑的">?</button></div></div>
+        <div class="st-card-body">
+          <div class="st-switches">
+            <label class="st-check"><input type="checkbox" id="set-autoSync"> <span>软件开着时自动定时同步</span></label>
+            <label class="st-inline-num" for="set-autoSyncMinutes">每 <input type="number" id="set-autoSyncMinutes" min="1" max="120" value="5"> 分钟一次</label>
+            <label class="st-check"><input type="checkbox" id="set-autoAnalyze"> <span>每次同步成功后自动让大模型出量化分析（消耗模型额度）</span></label>
+          </div>
+          <div class="st-field">
+            <label for="set-pythonPath">Python 解释器路径（高级，一般留空自动检测）</label>
+            <div class="st-input-row">
+              <input id="set-pythonPath" type="text" spellcheck="false" placeholder="留空自动检测 python / py -3">
+              <button type="button" class="st-btn" data-choose="python">选择 python.exe…</button>
+            </div>
+            <p class="st-hint" id="hint-python-detected">正在检测 Python…</p>
+          </div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn is-primary" id="btn-settings-sync">保存并立即同步一次</button>
+            <button type="button" class="st-btn" id="btn-settings-doctor">自检一下环境</button>
+          </div>
+          <div class="doctor-results" id="doctor-results" hidden></div>
+        </div>
+      </section>
+
+      <!-- C 视觉大模型 -->
+      <section class="st-card" id="st-card-llm">
+        <div class="st-card-head"><h3>视觉大模型配置（照片识图 + 判因 + AI 分析共用）</h3><div class="st-head-right"><span>只需填一把 Key</span><button type="button" class="st-help-btn" data-tut-topic="llm" title="密钥和模型怎么填">?</button></div></div>
+        <div class="st-card-body">
+          <p class="st-hint">这里的模型既负责<strong>把错题照片认成文字</strong>，也负责判五类错因和 AI 量化解读，所以请选<strong>支持看图片的模型</strong>（如 GLM-4V、通义千问 VL、豆包视觉等）。只填这一把 API Key，全软件通用。</p>
+          <div class="st-two">
+            <div class="st-field">
+              <label for="set-llm-provider">供应商</label>
+              <select id="set-llm-provider"></select>
+              <p class="st-hint" id="set-llm-note"></p>
+            </div>
+            <div class="st-field">
+              <label for="set-llm-baseURL">接口地址（base_url）</label>
+              <input id="set-llm-baseURL" type="text" spellcheck="false" placeholder="https://open.bigmodel.cn/api/paas/v4">
+              <p class="st-hint">只接受 https（或本机 http，如 Ollama）。外部接口禁止明文 http，防 Key 被截获。</p>
+            </div>
+          </div>
+          <div class="st-field">
+            <label for="set-llm-model">视觉模型 model（可手输，也可点右边从接口拉取）</label>
+            <div class="st-input-row">
+              <input id="set-llm-model" type="text" list="llm-model-list" spellcheck="false" placeholder="例如 glm-4.5v">
+              <datalist id="llm-model-list"></datalist>
+              <select id="set-llm-model-select" class="st-model-select" title="从拉取到的模型中选择" hidden></select>
+              <button type="button" class="st-btn" id="btn-fetch-models" title="请求接口地址的 /models 拉可用模型">↻ 拉模型</button>
+              <button type="button" class="st-btn" id="btn-test-llm">测试连接</button>
+            </div>
+          </div>
+          <div class="st-field">
+            <label for="set-llm-apikey">API KEY</label>
+            <div class="st-input-row">
+              <input id="set-llm-apikey" type="password" autocomplete="new-password" placeholder="还没配置">
+              <button type="button" class="st-btn" id="btn-clear-llm-key">清除 KEY</button>
+            </div>
+            <p class="st-hint" id="set-llm-key-hint">还没配 Key · Key 只存在本机加密文件，不回显原文、不进 git。</p>
+          </div>
+          <div class="llm-test-result" id="llm-test-result" hidden></div>
+        </div>
+      </section>
+
+      <div class="settings-foot">
+        <button type="button" class="st-btn is-primary" id="btn-settings-save">保存全部设置</button>
+        <span class="st-hint">保存后点顶部「同步」或「AI 量化解读」即可生效。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 考试记录与量化分析（独立模块覆盖层）：每次考试一个文件夹 exams/<编号>/exam.json，照片自动放进各自 photos/ -->
+  <div class="exams-view" id="exams-view" role="dialog" aria-modal="true" aria-label="考试记录与量化分析" hidden>
+    <header class="exams-topbar">
+      <button type="button" class="ex-btn" id="btn-close-exams">← 返回看板</button>
+      <h2>📝 考试记录 <span class="exams-sub">· 趋势与弱项分析</span></h2>
+      <div class="exams-top-actions">
+        <button type="button" class="ex-btn" id="btn-exams-folder" title="打开数据目录下的 exams 文件夹">打开考试文件夹</button>
+        <button type="button" class="ex-btn is-primary" id="btn-exam-new">＋ 记一次考试</button>
+      </div>
+    </header>
+    <div class="exams-body" id="exams-body" aria-live="polite"></div>
+  </div>
+
+  <!-- 记一次考试 / 编辑考试记录（弹窗表单） -->
+  <div class="exam-modal" id="exam-modal" hidden>
+    <div class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-dialog-title">
+      <header class="exam-dialog-head">
+        <h3 id="exam-dialog-title">记一次考试</h3>
+        <button type="button" class="ex-icon-btn" id="btn-exam-close" aria-label="关闭">×</button>
+      </header>
+      <form class="exam-form" id="exam-form" novalidate>
+        <div class="ex-form-grid">
+          <div class="ex-field ex-field-wide">
+            <label for="exam-title">考试名称</label>
+            <input id="exam-title" type="text" maxlength="60" placeholder="如：第一次月考 / 期中考试 / 数学周测（不填会自动起名）">
+          </div>
+          <div class="ex-field">
+            <label for="exam-subject">科目</label>
+            <select id="exam-subject"></select>
+          </div>
+          <div class="ex-field">
+            <label id="exam-date-label">考试时间</label>
+            <div class="ex-date-wrap" id="exam-date-wrap">
+              <div class="ex-date-row">
+                <button type="button" class="ex-date-display" id="exam-date-display" aria-haspopup="dialog" aria-expanded="false">选择日期…</button>
+                <div class="ex-precision" role="group" aria-label="日期精度">
+                  <button type="button" class="ex-seg is-active" data-precision="day">具体日期</button>
+                  <button type="button" class="ex-seg" data-precision="month">只记月份</button>
+                  <button type="button" class="ex-seg" data-precision="none">记不清</button>
+                </div>
+              </div>
+              <input type="hidden" id="exam-date" value="">
+              <div class="ex-cal" id="exam-cal" role="dialog" aria-label="选择考试时间" hidden></div>
+            </div>
+          </div>
+          <div class="ex-field">
+            <label for="exam-score">得分</label>
+            <input id="exam-score" type="number" inputmode="decimal" min="0" step="0.5" placeholder="如 112">
+          </div>
+          <div class="ex-field">
+            <label for="exam-full">满分</label>
+            <input id="exam-full" type="number" inputmode="decimal" min="1" step="1" placeholder="如 150">
+          </div>
+          <div class="ex-field">
+            <label for="exam-rank">班级排名（可选）</label>
+            <input id="exam-rank" type="number" inputmode="numeric" min="1" step="1" placeholder="不记得可不填">
+          </div>
+          <div class="ex-field ex-field-wide">
+            <div class="ex-rate-preview" id="exam-rate-preview">填入得分和满分后，会自动算得分率。</div>
+          </div>
+        </div>
+
+        <div class="ex-field">
+          <div class="ex-wrong-head">
+            <label>这次错的题 / 失分点</label>
+            <button type="button" class="ex-btn ex-btn-sm" id="btn-exam-add-wrong">＋ 添加一道错题</button>
+          </div>
+          <div class="ex-wrong-rows" id="exam-wrong-rows"></div>
+          <p class="ex-hint">按知识点记（如「函数单调性」「电磁感应」），写清错因和丢了几分；系统会自动找出反复丢分的知识点。</p>
+        </div>
+
+        <div class="ex-field">
+          <label for="exam-note">备注 / 考后反思（可选）</label>
+          <textarea id="exam-note" rows="2" maxlength="1000" placeholder="比如：时间不够、计算粗心、某章没复习到…"></textarea>
+        </div>
+
+        <div class="ex-field">
+          <div class="ex-wrong-head">
+            <label>试卷照片（可选）</label>
+            <span class="ex-hint" id="exam-photo-hint">保存后自动放进这次考试自己的文件夹</span>
+          </div>
+          <div class="ex-photo-strip" id="exam-photo-strip">
+            <label class="ex-photo-add" for="exam-photo-input"><span>＋ 上传试卷照片</span><small>可多选，自动压缩</small><input type="file" id="exam-photo-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/heic,image/heif" multiple hidden></label>
+          </div>
+        </div>
+
+        <p class="ex-form-msg" id="exam-form-msg" role="alert" hidden></p>
+        <div class="ex-form-foot">
+          <button type="button" class="ex-btn is-danger" id="btn-exam-delete" hidden>删除这次考试</button>
+          <div class="ex-form-foot-right">
+            <button type="button" class="ex-btn" id="btn-exam-cancel">取消</button>
+            <button type="submit" class="ex-btn is-primary" id="btn-exam-save">保存考试记录</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新手使用教程弹窗（七步向导 + 常见问题速查） -->
+  <div class="tutorial-backdrop" id="tutorial-modal" hidden>
+    <div class="tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+      <header class="tutorial-head">
+        <div class="tutorial-title-wrap">
+          <span class="tutorial-q">?</span>
+          <div>
+            <h2 id="tut-title">错题账房 · 新手使用教程</h2>
+            <p>3 分钟看懂：照片放哪、密钥填哪、怎么同步、怎么让 AI 帮你分析。</p>
+          </div>
+        </div>
+        <button type="button" class="tut-close" id="tut-close" aria-label="关闭教程">×</button>
+      </header>
+
+      <div class="tut-tabs" role="tablist" aria-label="教程模式">
+        <button type="button" role="tab" id="tut-tab-guide" class="tut-tab is-active" data-tut-tab="guide" aria-selected="true" aria-controls="tut-pane-guide">七步上手向导</button>
+        <button type="button" role="tab" id="tut-tab-faq" class="tut-tab" data-tut-tab="faq" aria-selected="false" aria-controls="tut-pane-faq">常见问题速查</button>
+      </div>
+
+      <section class="tut-pane" id="tut-pane-guide" role="tabpanel" aria-labelledby="tut-tab-guide">
+        <div class="tut-flow" aria-label="使用流程示意">
+          <span class="tut-flow-node">① 照片丢进收件夹</span><i class="tut-flow-arrow" aria-hidden="true">→</i>
+          <span class="tut-flow-node">② 点「同步」</span><i class="tut-flow-arrow" aria-hidden="true">→</i>
+          <span class="tut-flow-node">③ 识别 + 判因 + 算账</span><i class="tut-flow-arrow" aria-hidden="true">→</i>
+          <span class="tut-flow-node">④ 看板 + AI 分析</span>
+        </div>
+        <div class="tut-step-card" id="tut-step-body" aria-live="polite"></div>
+        <div class="tut-dots" id="tut-dots" role="group" aria-label="选择教程步骤"></div>
+      </section>
+
+      <section class="tut-pane" id="tut-pane-faq" role="tabpanel" aria-labelledby="tut-tab-faq" hidden>
+        <div class="tut-faq-tools">
+          <span>点开标题看详情；也可以按设置卡片上的 ? 直接跳到这里。</span>
+          <div><button type="button" class="tut-mini-btn" id="tut-faq-expand">全部展开</button><button type="button" class="tut-mini-btn" id="tut-faq-collapse">全部收起</button></div>
+        </div>
+        <div class="tut-faq-list" id="tut-faq-list"></div>
+      </section>
+
+      <footer class="tutorial-foot" id="tut-foot-guide">
+        <button type="button" class="st-btn" id="tut-btn-prev">← 上一步</button>
+        <button type="button" class="st-btn tut-tour-btn" id="tut-btn-tour" title="在真实界面上一路高亮讲解">带我界面走一遍</button>
+        <button type="button" class="st-btn is-primary" id="tut-btn-next">下一步 →</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 「带我界面走一遍」聚光灯：ring 用超大 box-shadow 做出暗背景挖孔，且不挡真实按钮点击 -->
+  <div class="tut-spot-ring" id="tut-spot-ring" hidden></div>
+  <div class="tut-spot-tip" id="tut-spot-tip" role="dialog" aria-live="polite" aria-label="界面导览提示" hidden>
+    <div class="tut-spot-kicker" id="tut-spot-kicker">界面导览 1 / 7</div>
+    <h4 id="tut-spot-title"></h4>
+    <p id="tut-spot-body"></p>
+    <div class="tut-spot-btns">
+      <button type="button" class="st-btn" id="tut-spot-prev">上一步</button>
+      <button type="button" class="st-btn is-primary" id="tut-spot-next">下一步</button>
+      <button type="button" class="tut-mini-btn" id="tut-spot-stop">结束导览</button>
+    </div>
+  </div>
+
+  <!-- 背景音乐《糖城月下》与逐句动态字幕：固定悬浮在左下角（远离右下角分析助手圆钮与右侧对话栏；桌面默认展开，手机首次收起成小胶囊） -->
+  <div class="music-card" id="music-card" aria-label="背景音乐与动态字幕">
+    <div class="music-card-head">
+      <span class="music-title" id="music-title">♪ 糖城月下</span>
+      <span class="music-head-btns">
+        <button type="button" class="music-mini-btn" id="music-btn-collapse" title="收起 / 展开歌词卡片">展开</button>
+      </span>
+    </div>
+    <div class="music-card-body" id="music-card-body">
+      <div class="music-cur-line" id="music-cur-line" aria-live="off">♪ 点「播放」听《糖城月下》</div>
+      <div class="music-lyric-view"><ul class="music-lyric-list" id="music-lyric-list"></ul></div>
+      <div class="music-controls">
+        <div class="music-progress-wrap">
+          <span id="music-time">0:00 / 0:00</span>
+          <div class="music-progress" id="music-progress" title="点击跳转播放进度"><div class="music-progress-fill" id="music-progress-fill"></div></div>
+        </div>
+        <div class="music-ctl-row">
+          <button type="button" class="music-mini-btn" id="music-btn-toggle" aria-pressed="false">▶ 播放</button>
+          <button type="button" class="music-mini-btn" id="music-btn-subtitle" aria-pressed="true">字幕：开</button>
+          <label class="music-vol"><span>音量</span><input type="range" id="music-volume" min="0" max="100" value="42"><span id="music-volume-val">42%</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 窗口拖拽 / 粘贴 / 选文件上传：图片落进收件夹后自动同步（app.js initUpload） -->
+  <input type="file" id="upload-file" accept="image/jpeg,image/png,image/webp,image/bmp,image/heic,image/heif" multiple hidden>
+  <div class="drop-veil" id="drop-veil" aria-hidden="true">
+    <div class="drop-veil-card">
+      <strong>松手就上传</strong>
+      <span>错题照片会落进收件夹，并自动同步、判因、算账（也可直接 Ctrl+V 粘贴截图）</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="demo-data.js"></script>
+  <script src="body-views.js"></script>
+  <script src="app.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="lyrics-data.js"></script>
+  <script src="music.js"></script>
+  <script src="chat.js"></script>
+  <script src="exams.js"></script>
+  <script type="module" src="three-hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "name": "cuotizhangfang",
+  "productName": "错题账房",
+  "version": "0.5.0",
+  "description": "错题账房桌面客户端：独立错题账本 + 视觉大模型识图 + AI 分析助手（糖果城的小母牛）",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "author": {
+    "name": "糖果城的小母牛"
+  },
+  "main": "electron/main.mjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "electron .",
+    "start:web": "node src/main.mjs --no-open",
+    "brand": "node scripts/make-brand.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:ui": "node test/ui/smoke.mjs",
+    "check": "node scripts/check.mjs",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.candycow.cuotizhangfang",
+    "productName": "错题账房",
+    "copyright": "Copyright © 2026 糖果城的小母牛",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "ui/**/*",
+      "package.json",
+      "!**/*.map",
+      "!scripts/**/*",
+      "!build/**/*",
+      "!dist/**/*",
+      "!.dev-data/**/*",
+      "!test/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../zhangfang",
+        "to": "zhangfang-src",
+        "filter": [
+          "**/*",
+          "!tests/**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!.pytest_cache/**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "ui/assets/music/**",
+      "ui/vendor/**",
+      "ui/three-hero.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "错题账房",
+      "uninstallDisplayName": "错题账房 ${version}",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "cuotizhangfang-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "cuotizhangfang-${version}-portable.${ext}"
+    },
+    "compression": "maximum",
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

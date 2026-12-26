@@ -1,0 +1,739 @@
+/* ==========================================================================
+   错题账房 · 首屏压缩与今日速览（最后加载，覆盖七套主题的图版头）
+   - .hero 压到约 240–280px：只保留标题信息（copy：日期 / 标题 / 副题 / 状态药丸）
+     与右侧「总览四格 + 今日速览（Top3 / 待核数 / 今日建议 / 行动按钮）」
+   - 装饰性大图、OSD 四角、砂纹/图版部位按钮、图注、拉丁铭文在压缩版头里隐藏；
+     3D 视觉层不隐藏，但搬到 hero 下方的独立展台 .three-showcase 里，绝不覆盖任何信息
+   - 黑胶「内页曲表」与 VHS「走带键」保持原位（仍在 .hero 内随主题显示），不做搬移
+   - 文件里统一用 html[data-theme="x"] / html[data-theme] .hero 提高优先级，稳赢 themes.css / themes-2.css
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 图版头骨架（七套通用） */
+
+html[data-theme] .hero {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+  grid-template-areas: "copy side";
+  gap: 12px 28px;
+  align-items: center;
+  padding: 12px 0 16px;
+  min-height: 0;
+  row-gap: 12px;
+}
+
+/* VHS 的「监视器」壳不再撑高，统一退成透明的排版容器 */
+html[data-theme] .hero .hero-stage {
+  display: contents;
+}
+
+html[data-theme] .hero .hero-art,
+html[data-theme] .hero .osd,
+html[data-theme] .hero .plate-latin,
+html[data-theme] .hero .botanical-note,
+html[data-theme] .hero .zen-patterns,
+html[data-theme] .hero .plant-parts {
+  display: none !important;
+}
+/* 3D 视效已移到 hero 下方的独立展台（.three-showcase），不再压在图版头/卡片/文字上 */
+
+html[data-theme] .hero .hero-copy {
+  grid-area: copy;
+  display: block;
+  position: relative;
+  z-index: 2;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+html[data-theme] .hero .hero-copy .eyebrow {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+html[data-theme] .hero .hero-copy h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: clamp(30px, 2.7vw, 40px);
+  line-height: 1.08;
+}
+
+html[data-theme] .hero .hero-copy .hero-sub {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 46em;
+}
+
+html[data-theme] .hero .hero-meta {
+  margin-top: 8px;
+  gap: 6px;
+}
+
+/* 印章小字固定 13px，不随标题字号缩到 13px 以下 */
+html[data-theme] .hero .seal-mark {
+  font-size: 13px;
+}
+
+html[data-theme] .hero .pill {
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+html[data-theme] .hero .hero-side {
+  grid-area: side;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-theme] .hero .hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  height: auto;
+  border-top: 0;
+}
+
+html[data-theme] .hero .stat {
+  display: block;
+  min-width: 0;
+  padding: 7px 10px;
+  transition: none;
+}
+
+html[data-theme] .hero .stat b {
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+html[data-theme] .hero .stat span {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------- 今日速览 #hero-quick */
+
+html[data-theme] .hero .quick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 12px 9px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: var(--radius-card, 8px);
+}
+
+html[data-theme] .hero .quick-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+html[data-theme] .hero .quick-top-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html[data-theme] .hero .quick-top-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 7px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: var(--radius-badge, 4px);
+}
+
+html[data-theme] .hero .quick-top-list li.is-empty {
+  opacity: 0.65;
+}
+
+html[data-theme] .hero .quick-rank {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-fg, #fff);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+html[data-theme] .hero .quick-tag {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+html[data-theme] .hero .quick-p {
+  flex: none;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+html[data-theme] .hero .quick-advice {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: inherit;
+  opacity: 0.92;
+}
+
+html[data-theme] .hero .quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 1px;
+}
+
+html[data-theme] .hero .quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: var(--radius-btn, 8px);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] .hero .quick-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+html[data-theme] .hero .quick-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html[data-theme] .hero .quick-btn.is-primary {
+  color: var(--accent-fg, #fff);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+html[data-theme] .hero .quick-btn.is-primary:hover {
+  filter: brightness(1.06);
+  background: var(--accent);
+}
+
+html[data-theme] .hero .quick-btn.is-ghost {
+  border-style: dashed;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- 各主题：压缩版头的配色与细节 */
+
+/* 巫术核心：午夜紫底，金线保留 */
+html[data-theme="arcana"] .hero {
+  padding: 10px 0 14px;
+  column-gap: 28px;
+}
+html[data-theme="arcana"] .hero .quick {
+  background: rgba(74, 25, 66, 0.16);
+  border-color: rgba(201, 167, 78, 0.42);
+}
+html[data-theme="arcana"] .hero .quick-top-list li {
+  background: rgba(201, 167, 78, 0.08);
+}
+html[data-theme="arcana"] .hero .stat {
+  padding: 7px 10px;
+}
+
+/* 蓝晒图鉴：深蓝纸 + 棉纸白字 */
+html[data-theme="cyanotype"] .hero {
+  padding: 18px 24px 20px;
+  margin-top: 6px;
+  column-gap: 28px;
+  grid-template-columns: minmax(250px, 0.74fr) minmax(0, 1.26fr);
+}
+html[data-theme="cyanotype"] .hero .hero-copy .hero-sub {
+  margin-top: 5px;
+  font-size: 14px;
+}
+html[data-theme="cyanotype"] .hero .quick {
+  color: #f3f1de;
+  background: rgba(4, 30, 62, 0.38);
+  border-color: rgba(243, 241, 222, 0.46);
+  border-radius: 0;
+}
+html[data-theme="cyanotype"] .hero .quick-kicker {
+  color: #a5d2e1;
+}
+html[data-theme="cyanotype"] .hero .quick-top-list li {
+  background: rgba(243, 241, 222, 0.1);
+}
+html[data-theme="cyanotype"] .hero .quick-rank {
+  color: #083e78;
+  background: #f3f1de;
+  border-radius: 0;
+}
+html[data-theme="cyanotype"] .hero .quick-p {
+  color: #f3f1de;
+}
+html[data-theme="cyanotype"] .hero .quick-btn {
+  border-color: rgba(243, 241, 222, 0.55);
+  border-radius: 0;
+}
+html[data-theme="cyanotype"] .hero .quick-btn:hover {
+  border-color: #f3f1de;
+  background: rgba(243, 241, 222, 0.12);
+}
+html[data-theme="cyanotype"] .hero .quick-btn.is-primary {
+  color: #083e78;
+  background: #f3f1de;
+  border-color: #f3f1de;
+}
+html[data-theme="cyanotype"] .hero .stat {
+  padding: 6px 12px 4px;
+}
+
+/* 黑胶唱片封套：米黄纸 + 朱红圆标 */
+html[data-theme="vinyl"] .hero {
+  padding: 10px 0 14px;
+  column-gap: 30px;
+}
+html[data-theme="vinyl"] .hero .hero-copy h1 {
+  margin-top: 0;
+  font-size: clamp(30px, 2.8vw, 42px);
+}
+html[data-theme="vinyl"] .hero .hero-copy .hero-sub {
+  margin-top: 5px;
+}
+html[data-theme="vinyl"] .hero .stat b {
+  color: #161510;
+}
+html[data-theme="vinyl"] .hero .quick {
+  color: #161510;
+  background: #fbf5e3;
+  border: 1px solid #161510;
+  border-radius: 0;
+}
+html[data-theme="vinyl"] .hero .quick-kicker {
+  color: #161510;
+}
+html[data-theme="vinyl"] .hero .quick-top-list li {
+  background: rgba(22, 21, 16, 0.06);
+  border-radius: 0;
+}
+html[data-theme="vinyl"] .hero .quick-p {
+  padding: 0 5px;
+  color: #161510;
+  background: #ff5026;
+}
+html[data-theme="vinyl"] .hero .quick-rank {
+  color: #161510;
+  background: #ff5026;
+}
+
+/* 枯山水：白砂留白 + 细线 */
+html[data-theme="zen"] .hero {
+  padding: 14px 0 16px;
+  column-gap: 32px;
+  grid-template-columns: minmax(250px, 0.74fr) minmax(0, 1.26fr);
+}
+html[data-theme="zen"] .hero .hero-copy h1 {
+  writing-mode: horizontal-tb;
+  height: auto;
+  margin-top: 4px;
+  font-size: clamp(30px, 2.6vw, 38px);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  align-items: center;
+}
+html[data-theme="zen"] .hero .hero-copy .hero-sub {
+  margin-top: 5px;
+  font-size: 14px;
+}
+html[data-theme="zen"] .hero .hero-stats {
+  gap: 12px;
+}
+html[data-theme="zen"] .hero .stat {
+  padding: 4px 0 4px 12px;
+}
+html[data-theme="zen"] .hero .stat span {
+  letter-spacing: 0.08em;
+}
+html[data-theme="zen"] .hero .quick {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(196, 187, 168, 0.55);
+  border-radius: 4px;
+}
+html[data-theme="zen"] .hero .quick-top-list li {
+  background: rgba(74, 85, 72, 0.07);
+  border-radius: 3px;
+}
+
+/* 新野兽派：白底黑框硬阴影，保留一条细棋盘格 */
+html[data-theme="brutal"] .hero {
+  grid-template-areas: "art art" "copy side";
+  grid-template-rows: auto auto;
+  gap: 10px 24px;
+  padding: 10px 0 14px;
+}
+html[data-theme="brutal"] .hero .hero-art {
+  display: block !important;
+  grid-area: art;
+  height: 14px;
+  border: 2px solid #000;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='20' height='20' fill='%23000000'/%3E%3Crect x='20' y='20' width='20' height='20' fill='%23000000'/%3E%3C/svg%3E");
+}
+html[data-theme="brutal"] .hero .hero-copy .eyebrow {
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+html[data-theme="brutal"] .hero .hero-copy h1 {
+  margin-top: 6px;
+  font-size: clamp(30px, 2.8vw, 42px);
+}
+html[data-theme="brutal"] .hero .title-text {
+  border-bottom-width: 4px;
+}
+html[data-theme="brutal"] .hero .hero-copy .hero-sub {
+  margin-top: 6px;
+  font-size: 14px;
+}
+html[data-theme="brutal"] .hero .hero-stats {
+  gap: 10px;
+}
+html[data-theme="brutal"] .hero .stat {
+  padding: 7px 10px;
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 0 #000;
+}
+html[data-theme="brutal"] .hero .stat:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 0 #ff006e;
+}
+html[data-theme="brutal"] .hero .stat b {
+  font-size: 24px;
+}
+html[data-theme="brutal"] .hero .stat.accent {
+  background: #ccff00;
+}
+html[data-theme="brutal"] .hero .quick {
+  color: #000;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+}
+html[data-theme="brutal"] .hero .quick-kicker {
+  color: #000;
+}
+html[data-theme="brutal"] .hero .quick-top-list li {
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+}
+html[data-theme="brutal"] .hero .quick-rank {
+  color: #fff;
+  background: #000;
+  border-radius: 0;
+}
+html[data-theme="brutal"] .hero .quick-p {
+  padding: 0 4px;
+  color: #000;
+  background: #ccff00;
+  border: 1px solid #000;
+}
+html[data-theme="brutal"] .hero .quick-btn {
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+}
+html[data-theme="brutal"] .hero .quick-btn:hover {
+  background: #ccff00;
+  border-color: #000;
+}
+html[data-theme="brutal"] .hero .quick-btn.is-primary {
+  color: #fff;
+  background: #ff006e;
+  border-color: #000;
+  box-shadow: 2px 2px 0 #000;
+}
+html[data-theme="brutal"] .hero .quick-btn.is-primary:hover {
+  background: #ff006e;
+  filter: none;
+  color: #fff;
+}
+
+/* VHS：黑底霓虹，带库纸签变窄条 */
+html[data-theme="vhs"] .hero {
+  padding: 12px 0 12px;
+  column-gap: 22px;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  background: transparent;
+}
+html[data-theme="vhs"] .hero .hero-copy {
+  color: #efeee6;
+}
+html[data-theme="vhs"] .hero .hero-copy .eyebrow {
+  display: block;
+  color: #00ff00;
+}
+html[data-theme="vhs"] .hero .hero-copy h1 {
+  margin-top: 2px;
+  font-size: clamp(28px, 2.9vw, 40px);
+}
+html[data-theme="vhs"] .hero .hero-copy .hero-sub {
+  margin-top: 5px;
+  font-size: 14px;
+}
+html[data-theme="vhs"] .hero .hero-meta {
+  margin-top: 8px;
+}
+html[data-theme="vhs"] .hero .stat {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+html[data-theme="vhs"] .hero .stat:hover {
+  transform: none;
+}
+html[data-theme="vhs"] .hero .stat b {
+  font-size: 22px;
+}
+html[data-theme="vhs"] .hero .stat span {
+  margin-top: 0;
+  white-space: nowrap;
+}
+html[data-theme="vhs"] .hero .quick {
+  color: #efeee6;
+  background: #131318;
+  border: 1px solid rgba(237, 229, 204, 0.28);
+  border-radius: 4px;
+}
+html[data-theme="vhs"] .hero .quick-kicker {
+  color: #ffe465;
+}
+html[data-theme="vhs"] .hero .quick-top-list li {
+  background: rgba(237, 229, 204, 0.08);
+  border-radius: 2px;
+}
+html[data-theme="vhs"] .hero .quick-rank {
+  color: #000;
+  background: #ffe465;
+  border-radius: 2px;
+}
+html[data-theme="vhs"] .hero .quick-p {
+  color: #ffe465;
+}
+html[data-theme="vhs"] .hero .quick-btn {
+  border-color: rgba(237, 229, 204, 0.45);
+  border-radius: 2px;
+}
+html[data-theme="vhs"] .hero .quick-btn.is-primary {
+  color: #000;
+  background: #ffe465;
+  border-color: #ffe465;
+}
+
+/* 维多利亚植物：米纸 + 山茶墨绿 */
+html[data-theme="botanical"] .hero {
+  padding: 12px 0 14px;
+  column-gap: 36px;
+  grid-template-columns: minmax(250px, 0.76fr) minmax(0, 1.24fr);
+}
+html[data-theme="botanical"] .hero .hero-copy h1 {
+  font-size: clamp(30px, 2.7vw, 40px);
+}
+html[data-theme="botanical"] .hero .stat {
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+html[data-theme="botanical"] .hero .stat b {
+  font-size: 24px;
+}
+html[data-theme="botanical"] .hero .stat span {
+  letter-spacing: 0.06em;
+}
+html[data-theme="botanical"] .hero .quick {
+  background: rgba(45, 74, 45, 0.05);
+  border-color: rgba(45, 74, 45, 0.24);
+  border-radius: 8px;
+}
+html[data-theme="botanical"] .hero .quick-top-list li {
+  background: rgba(45, 74, 45, 0.06);
+}
+
+/* ---------------------------------------------------------------- 提分潜力图例 */
+
+.v-head .v-pot-legend,
+.bru-head .v-pot-legend {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--muted, inherit);
+  opacity: 0.95;
+}
+
+/* ---------------------------------------------------------------- 拖拽上传遮罩 */
+
+.drop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg, #111) 70%, transparent);
+  pointer-events: none;
+}
+
+body.is-dragging .drop-veil {
+  display: grid;
+}
+
+.drop-veil-card {
+  max-width: 440px;
+  padding: 22px 26px;
+  text-align: center;
+  color: var(--ink, #111);
+  background: var(--surface, var(--bg, #fff));
+  border: 2px dashed var(--accent, #c9a74e);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.6);
+}
+
+.drop-veil-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-display, inherit);
+  font-size: 20px;
+}
+
+.drop-veil-card span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted, inherit);
+}
+
+/* ---------------------------------------------------------------- 响应式 */
+
+@media (max-width: 1080px) {
+  html[data-theme] .hero,
+  html[data-theme="arcana"] .hero,
+  html[data-theme="cyanotype"] .hero,
+  html[data-theme="vinyl"] .hero,
+  html[data-theme="zen"] .hero,
+  html[data-theme="brutal"] .hero,
+  html[data-theme="vhs"] .hero,
+  html[data-theme="botanical"] .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "side";
+    gap: 10px 0;
+    padding: 12px 0 14px;
+  }
+
+  html[data-theme="brutal"] .hero {
+    grid-template-areas: "art" "copy" "side";
+  }
+
+  html[data-theme="cyanotype"] .hero {
+    padding: 16px 18px 18px;
+  }
+
+  html[data-theme] .hero .hero-copy h1,
+  html[data-theme="vinyl"] .hero .hero-copy h1,
+  html[data-theme="zen"] .hero .hero-copy h1,
+  html[data-theme="brutal"] .hero .hero-copy h1,
+  html[data-theme="vhs"] .hero .hero-copy h1,
+  html[data-theme="botanical"] .hero .hero-copy h1 {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme] .hero .hero-copy h1,
+  html[data-theme="vinyl"] .hero .hero-copy h1,
+  html[data-theme="zen"] .hero .hero-copy h1,
+  html[data-theme="brutal"] .hero .hero-copy h1,
+  html[data-theme="vhs"] .hero .hero-copy h1,
+  html[data-theme="botanical"] .hero .hero-copy h1 {
+    font-size: 28px;
+  }
+
+  html[data-theme] .hero .pill {
+    white-space: normal;
+  }
+
+  html[data-theme] .hero .quick-top-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+@media (max-width: 520px) {
+  html[data-theme] .hero .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-theme] .hero .quick {
+    padding: 8px 10px 9px;
+  }
+
+  html[data-theme] .hero .quick-btn {
+    flex: 1 1 auto;
+    padding: 4px 10px;
+  }
+}

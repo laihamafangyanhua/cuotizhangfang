@@ -1,0 +1,213 @@
+/* 背景音乐《糖城月下》与动态字幕卡片（吃主题变量，自动贴合七套风格） */
+
+.top-actions .btn.top-compact.is-active {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* 固定悬浮在左下角（永久位置，不再让位）：远离右下角的分析助手圆钮与右侧对话栏，
+   不占正文排版，收起时只露一行歌名 */
+.music-card {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 90;
+  width: min(340px, calc(100vw - 24px));
+  background: var(--bg);
+  color: var(--ink);
+  border: var(--card-border, 1px solid var(--line));
+  border-radius: var(--radius-card, 8px);
+  box-shadow: var(--menu-shadow, 0 14px 40px -18px rgba(0, 0, 0, 0.5));
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+[data-theme="brutal"] .music-card {
+  border: 3px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  border-radius: 0;
+}
+[data-theme="arcana"] .music-card {
+  background: #110e1a;
+  border-color: rgba(201, 167, 78, 0.48);
+}
+
+.music-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.music-card.is-collapsed .music-card-head {
+  border-bottom: 0;
+}
+.music-title {
+  font-family: var(--font-display, var(--font-body));
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-card.is-on .music-title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+.music-head-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.music-mini-btn {
+  appearance: none;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn, 0px);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+.music-mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.music-card-body {
+  padding: 0;
+}
+
+.music-cur-line {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 14px;
+  font-family: var(--font-display, var(--font-body));
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--accent);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.music-lyric-view {
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.music-lyric-list {
+  list-style: none;
+  margin: 0;
+  padding: 74px 14px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ly-line {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  padding: 0 4px;
+}
+.ly-line.gap {
+  height: 0;
+  overflow: hidden;
+}
+.ly-line.past {
+  opacity: 0.5;
+}
+.ly-line.on {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) calc(var(--p, 0) * 100%),
+    var(--muted) calc(var(--p, 0) * 100%),
+    var(--muted) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.music-controls {
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.music-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  color: var(--muted);
+}
+.music-progress {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: hidden;
+}
+[data-theme="brutal"] .music-progress { border-radius: 0; }
+.music-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s linear;
+}
+.music-ctl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.music-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.music-vol input[type="range"] {
+  width: 76px;
+  height: 14px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  /* 左下角固定；宽度给右下角分析助手圆钮留出 12px 间隙（左 12 + 钮 46 + 右 14 + 间隙 12 = 84） */
+  .music-card { left: 12px; bottom: 12px; width: min(320px, calc(100vw - 84px)); }
+  .music-lyric-view { height: 120px; }
+}

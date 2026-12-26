@@ -1,0 +1,56 @@
+# 依赖与构建产物
+node_modules/
+desktop/node_modules/
+desktop/dist/
+desktop/.dev-data/
+desktop/build/*.blockmap
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 运行时数据（账本、题库、密钥、日志、照片）
+data/
+ledger.db
+ledger.db-*
+secret.json
+settings.json
+ai-analysis.json
+inbox/
+failed/
+logs/
+shared/
+错题账房数据/
+
+# 临时与编辑器
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 体积大的本地资料 / 接收包二进制 / Agent 工作区
+.workbuddy-ai/refs/
+.workbuddy-ai/tmp/
+.workbuddy-ai/archive/
+.box-agent/
+.box-agent-scratch/
+参考的项目/*.zip
+发给其他人的压缩包/*.exe
+UI/**/*.zip
+
+# 本地工作区与内部分发资料（不属于开源仓库）
+.workbuddy-ai/
+.box-agent*/
+测评报告/
+错题测试/
+参考的项目/
+发给其他人的压缩包/
+AGENT.md

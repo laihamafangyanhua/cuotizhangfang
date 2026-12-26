@@ -1,0 +1,53 @@
+# 错题账房外挂配置（示例）
+# 复制为 config.toml 后修改；密钥只放本机，不要放进 shared/ 或提交到仓库。
+# 带 env: 前缀的值表示从环境变量读取。本软件完全独立运行，不依赖任何第三方错题本服务。
+
+[paths]
+root = "D:/错题账房"          # 账房根目录；下面相对路径都相对它解析
+data_dir = "data"              # 自有题库所在目录
+questions_db = "data/questions.db"  # 自有题库（照片识图后存这里）
+ledger_db = "ledger.db"
+inbox = "inbox"
+failed = "failed"
+shared = "shared"
+photos = "shared/photos"
+exams = "exams"                # 考试记录（每次考试一个文件夹：exam.json + photos/，桌面端自动建）
+logs = "logs"
+backup = "backup"
+
+[student]
+timezone = "Asia/Shanghai"
+# student_email = "local@zhangfang.local"  # 本机账号，一般不用改
+# 启用学科（默认高中九门全开；设置页可开关。关掉的学科不导出、不判因，识图也不会归到这些学科）
+enabled_subjects = ["语文", "数学", "英语", "物理", "化学", "生物", "政治", "历史", "地理"]
+
+[watcher]
+debounce_seconds = 2
+max_side = 2048
+jpeg_quality = 85
+max_bytes = 1500000
+poll_interval = 3
+poll_timeout = 180
+max_retries = 3
+retry_cooldown_seconds = 60
+
+[classifier]
+# 同一个 OpenAI 兼容大模型服务：请填「支持看图片」的视觉模型，
+# 照片识图、五类判因、答案复核都由它完成（设置页里可下拉选择或拉取模型列表）。
+base_url = "https://open.bigmodel.cn/api/paas/v4"
+api_key = "env:ZHANGFANG_LLM_API_KEY"
+model = "glm-4.5v"
+timeout = 90
+confidence_threshold = 0.6
+max_per_run = 50
+
+[quant]
+half_life_days = 30
+relapse_window_days = 14
+recent_days = 30
+min_sample_top = 5
+
+[daemon]
+loop_interval_seconds = 300
+weekly_weekday = "SUN"
+weekly_time = "20:00"
